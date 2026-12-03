@@ -112,7 +112,7 @@ export function ProjectViewSheet({
       case "ecommerce":
         return <IconTrendingUp size={16} className="text-green-600" />
       case "dashboard":
-        return <IconDatabase size={16} className="text-orange-600" />
+        return <IconDatabase size={16} className="text-orange-700" />
       case "ai-ml":
         return <IconBrain size={16} className="text-red-600" />
       default:
@@ -440,7 +440,7 @@ export function ProjectViewSheet({
                       <div className="p-3 bg-orange-50 rounded-lg">
                         <div className="flex items-center gap-2 mb-2">
                           <div className="p-1.5 bg-orange-100 rounded">
-                            <IconCloud size={16} className="text-orange-600" />
+                            <IconCloud size={16} className="text-orange-700" />
                           </div>
                           <h4 className="font-semibold text-sm text-gray-800">Infrastructure</h4>
                         </div>

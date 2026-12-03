@@ -386,7 +386,7 @@ const checkBackendHealth = async (): Promise<boolean> => {
       response.data.database === undefined;
 
     return isHealthy && isDatabaseConnected;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("Health check failed:", error.message);
     return false;
   }

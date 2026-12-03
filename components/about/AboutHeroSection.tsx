@@ -12,7 +12,7 @@ interface AboutHeroProps {
 export default function AboutHeroSection({
   title = "Pioneering African Innovation",
   subtitle = "Our Story",
-  description = "We're building the future of technology in Africa, one innovative solution at a time. Our journey began with a simple vision: to transform digital landscapes across the continent.",
+  description = "We&apos;re building the future of technology in Africa, one innovative solution at a time. Our journey began with a simple vision: to transform digital landscapes across the continent.",
 }: AboutHeroProps) {
   const [isInView, setIsInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,7 +24,7 @@ export default function AboutHeroSection({
           setIsInView(true);
         }
       },
-      { threshold: 0.1, rootMargin: "-50px" } // Reduced margin for mobile
+      { threshold: 0.1, rootMargin: "-50px" } 
     );
 
     if (containerRef.current) {

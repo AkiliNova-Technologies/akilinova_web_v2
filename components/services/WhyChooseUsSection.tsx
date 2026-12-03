@@ -10,14 +10,12 @@ interface BenefitItem {
 }
 
 interface WhyChooseUsProps {
-  title?: string;
   subtitle?: string;
   description?: string;
   benefits?: BenefitItem[];
 }
 
 export default function WhyChooseUsSection({
-  title = "Built for African Excellence",
   subtitle = "Why Choose Us",
   description = "We combine global technology standards with deep local expertise to deliver solutions that truly understand and serve African business needs.",
   benefits = [
@@ -75,10 +73,6 @@ export default function WhyChooseUsSection({
               {subtitle}
             </span>
           </div>
-
-          {/* <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 sm:mb-4">
-            {title}
-          </h2> */}
 
           <h2
             className={`${"text-3xl sm:text-3xl md:text-3xl lg:text-5xl"} font-bold text-gray-900 mb-3 md:mb-4`}

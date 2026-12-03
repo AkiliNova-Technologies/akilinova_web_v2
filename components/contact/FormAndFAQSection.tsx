@@ -1,17 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Mail, Phone } from "lucide-react";
-import Select, { SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import {
+  ArrowRight,
+  CheckCircle2,
+  HelpCircle,
+  Mail,
+  MessageSquare,
+  Phone,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Timer,
+} from "lucide-react";
+
+import Select, {
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 
 const budgetOptions = [
   { value: "", label: "Select budget range" },
-  { value: "5k-15k", label: "$5,000 - $15,000" },
-  { value: "15k-30k", label: "$15,000 - $30,000" },
-  { value: "30k-50k", label: "$30,000 - $50,000" },
-  { value: "50k+", label: "$50,000+" },
+  { value: "under-1000", label: "Under $1,000" },
+  { value: "1000-2999", label: "$1,000 - $2,999" },
+  { value: "3000-7499", label: "$3,000 - $7,499" },
+  { value: "7500-14999", label: "$7,500 - $14,999" },
+  { value: "15000-29999", label: "$15,000 - $29,999" },
+  { value: "30000-plus", label: "$30,000+" },
 ];
 
 const serviceOptions = [
@@ -33,90 +52,136 @@ const faqs = [
   {
     question: "Do you provide ongoing support after launch?",
     answer:
-      "Yes, we offer comprehensive post-launch support including maintenance, updates, and 24/7 technical support to ensure your solution runs smoothly.",
+      "Yes, we offer comprehensive post-launch support including maintenance, updates, and technical guidance to keep your solution running smoothly.",
   },
   {
-    question: "What's your development process?",
+    question: "What&apos;s your development process?",
     answer:
-      "We follow an agile methodology with four key phases: Discovery & Planning, Design & Architecture, Development & Testing, and Deployment & Support.",
+      "We follow a structured process: Discovery & Planning, Design & Architecture, Development & Testing, then Deployment & Support.",
   },
   {
     question: "Do you work with startups?",
     answer:
-      "Absolutely! We love working with startups and offer flexible engagement models to suit different budgets and growth stages.",
+      "Absolutely. We work with startups, SMEs, schools, NGOs, and growing businesses that need scalable digital systems.",
   },
 ];
+
 
 export default function FormAndFAQSection() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     company: "",
     budget: "",
     service: "",
     message: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    // Add your form submission logic here
+
+    try {
+      setSubmitting(true);
+      setSuccess(false);
+      setError("");
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          company: formData.company,
+          budget: formData.budget,
+          serviceInterest: formData.service,
+          message: formData.message,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to send message");
+      }
+
+      setSuccess(true);
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        company: "",
+        budget: "",
+        service: "",
+        message: "",
+      });
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="bg-gradient-to-b from-white via-gray-50 to-white py-12 sm:py-16 md:py-20">
-      {/* Background Elements - Reduced on mobile */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 bg-gradient-to-r from-orange-500/5 to-transparent rounded-full blur-xl sm:blur-2xl md:blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 bg-blue-500/3 rounded-full blur-xl sm:blur-2xl md:blur-3xl" />
-      </div>
+    <section className="relative overflow-hidden py-16 sm:py-20 lg:py-24">
 
-      <div className="relative max-w-7xl mx-auto px-4 xs:px-5 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 sm:mb-12 md:mb-16 animate-fade-in">
-          <h2 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-3 sm:mb-4">
-            Get In Touch &
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] to-[#FF8A33]">
-              {" "}
-              FAQs
+      <div className="relative mx-auto max-w-7xl px-4 xs:px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
+
+          <h2 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl md:text-5xl">
+            Tell us about your{" "}
+            <span className="bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] bg-clip-text text-transparent">
+              next digital project
             </span>
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto px-2 animate-slide-up delay-100">
-            Send us your project details or get quick answers to common
-            questions.
+
+          <p className="mt-4 text-base leading-7 text-gray-600 sm:text-lg">
+            Share your idea, challenge, or system requirement. We&apos;ll help
+            you clarify the best technical path forward.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 md:gap-12">
-          {/* Contact Form */}
-          <div className="animate-slide-up">
-            <div className="bg-gray-50 rounded-xl sm:rounded-2xl p-5 sm:p-6 md:p-8 border border-gray-200 h-full shadow-sm hover:shadow-md transition-shadow duration-300">
-              <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4">
-                  Send Us a Message
-                </h3>
-                <p className="text-sm sm:text-base text-gray-600">
-                  Fill out the form and we'll get back to you within 2 hours.
-                </p>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+          <div className="rounded-[2rem] bg-card border-gray-100 p-4 border shadow-[0_24px_80px_rgba(15,23,42,0.08)] shadow-3xl backdrop-blur sm:p-5">
+            <div className="rounded-[1.5rem] p-5">
+              <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+
+                  <h3 className="text-2xl font-bold text-gray-950">
+                    Send us a message
+                  </h3>
+
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
+                    Give us enough context to understand what you want to build.
+                  </p>
+                </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 md:space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
-                  <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
-                    <label
-                      htmlFor="name"
-                      className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2"
-                    >
-                      Full Name *
-                    </label>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Full Name" required>
                     <Input
                       type="text"
                       id="name"
@@ -124,17 +189,12 @@ export default function FormAndFAQSection() {
                       required
                       value={formData.name}
                       onChange={handleChange}
-                      className="w-full px-3 sm:px-4 h-10 sm:h-11 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition-all duration-300"
+                      className="h-11 rounded-md border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus-visible:ring-[#FF6B00]/25"
                       placeholder="Enter your full name"
                     />
-                  </div>
-                  <div className="animate-slide-up" style={{ animationDelay: '300ms' }}>
-                    <label
-                      htmlFor="email"
-                      className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2"
-                    >
-                      Email Address *
-                    </label>
+                  </FormField>
+
+                  <FormField label="Email Address" required>
                     <Input
                       type="email"
                       id="email"
@@ -142,41 +202,52 @@ export default function FormAndFAQSection() {
                       required
                       value={formData.email}
                       onChange={handleChange}
-                      className="w-full px-3 sm:px-4 h-10 sm:h-11 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition-all duration-300"
+                      className="h-11 rounded-md border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus-visible:ring-[#FF6B00]/25"
                       placeholder="Enter your email"
                     />
-                  </div>
+                  </FormField>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6">
-                  <div className="animate-slide-up" style={{ animationDelay: '400ms' }}>
-                    <label
-                      htmlFor="company"
-                      className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2"
-                    >
-                      Company Name
-                    </label>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Phone Number">
+                    <Input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="h-11 rounded-md border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus-visible:ring-[#FF6B00]/25"
+                      placeholder="+256..."
+                    />
+                  </FormField>
+
+                  <FormField label="Company Name">
                     <Input
                       type="text"
                       id="company"
                       name="company"
                       value={formData.company}
                       onChange={handleChange}
-                      className="w-full px-3 sm:px-4 h-10 sm:h-11 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition-all duration-300"
-                      placeholder="Enter your company name"
+                      className="h-11 rounded-md border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus-visible:ring-[#FF6B00]/25"
+                      placeholder="Company or organization"
                     />
-                  </div>
-                  <div className="animate-slide-up" style={{ animationDelay: '500ms' }}>
-                    <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                      Project Budget
-                    </label>
-                    <Select onValueChange={(value) => handleSelectChange('budget', value)}>
-                      <SelectTrigger className="w-full min-h-10 sm:min-h-11 bg-white border-gray-300 text-sm sm:text-base text-gray-900 hover:border-[#FF6B00] focus:border-[#FF6B00] focus:ring-[#FF6B00]/20">
+                  </FormField>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormField label="Project Budget">
+                    <Select
+                      value={formData.budget}
+                      onValueChange={(value) =>
+                        handleSelectChange("budget", value)
+                      }
+                    >
+                      <SelectTrigger className="min-h-11 w-full rounded-md border-gray-200 bg-white text-gray-900 hover:border-[#FF6B00]/60 focus:ring-[#FF6B00]/20">
                         <SelectValue placeholder="Select budget range" />
                       </SelectTrigger>
                       <SelectContent>
                         {budgetOptions
-                          .filter(option => option.value !== "")
+                          .filter((option) => option.value !== "")
                           .map((option) => (
                             <SelectItem key={option.value} value={option.value}>
                               {option.label}
@@ -184,117 +255,132 @@ export default function FormAndFAQSection() {
                           ))}
                       </SelectContent>
                     </Select>
-                  </div>
+                  </FormField>
+
+                  <FormField label="Service Interested In">
+                    <Select
+                      value={formData.service}
+                      onValueChange={(value) =>
+                        handleSelectChange("service", value)
+                      }
+                    >
+                      <SelectTrigger className="min-h-11 w-full rounded-md border-gray-200 bg-white text-gray-900 hover:border-[#FF6B00]/60 focus:ring-[#FF6B00]/20">
+                        <SelectValue placeholder="Select a service" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {serviceOptions
+                          .filter((option) => option.value !== "")
+                          .map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </FormField>
                 </div>
 
-                <div className="animate-slide-up" style={{ animationDelay: '600ms' }}>
-                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    Service Interested In
-                  </label>
-                  <Select onValueChange={(value) => handleSelectChange('service', value)}>
-                    <SelectTrigger className="w-full min-h-10 sm:min-h-11 bg-white border-gray-300 text-sm sm:text-base text-gray-900 hover:border-[#FF6B00] focus:border-[#FF6B00] focus:ring-[#FF6B00]/20">
-                      <SelectValue placeholder="Select a service" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {serviceOptions
-                        .filter(option => option.value !== "")
-                        .map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="animate-slide-up" style={{ animationDelay: '700ms' }}>
-                  <label
-                    htmlFor="message"
-                    className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2"
-                  >
-                    Project Details *
-                  </label>
+                <FormField label="Project Details" required>
                   <Textarea
                     id="message"
                     name="message"
-                    rows={3}
+                    rows={5}
                     required
                     value={formData.message}
                     onChange={handleChange}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-white border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition-all duration-300 resize-none"
-                    placeholder="Tell us about your project requirements..."
+                    className="min-h-36 resize-none rounded-md border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus-visible:ring-[#FF6B00]/25"
+                    placeholder="Tell us what you want to build, improve, automate, or launch..."
                   />
-                </div>
+                </FormField>
+
+                {success && (
+                  <div className="flex items-start gap-3 rounded-2xl border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-700">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p>
+                      Message sent successfully. Our team will get back to you
+                      soon.
+                    </p>
+                  </div>
+                )}
+
+                {error && (
+                  <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-700">
+                    {error}
+                  </div>
+                )}
 
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] text-white py-3 sm:py-4 rounded-lg font-semibold text-sm sm:text-base md:text-lg hover:shadow-lg hover:shadow-orange-500/25 transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 active:scale-95 hover:scale-[1.02]"
+                  disabled={submitting}
+                  className="group flex w-full items-center justify-center gap-3 rounded-md bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/30 disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
                 >
-                  <Send className="h-4 w-4 sm:h-5 sm:w-5" />
-                  Send Message
+                  {submitting ? "Sending..." : "Send Message"}
                 </button>
               </form>
             </div>
           </div>
 
-          {/* FAQ Section */}
-          <div className="animate-slide-up delay-300">
-            <div className="bg-gray-50 rounded-xl sm:rounded-2xl p-5 sm:p-6 md:p-8 border border-gray-200 h-full shadow-sm hover:shadow-md transition-shadow duration-300">
-              <div className="text-center mb-6 sm:mb-8">
-                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2 sm:mb-3 md:mb-4">
+          <div className="space-y-6">
+            <div className="rounded-[2rem] border border-gray-100 bg-card p-5 shadow-3xl shadow-[0_24px_80px_rgba(15,23,42,0.07)] backdrop-blur sm:p-7 md:p-8">
+              <div className="mb-6">
+                
+                <h3 className="text-2xl font-bold text-gray-950">
                   Common Questions
                 </h3>
-                <p className="text-sm sm:text-base text-gray-600">
-                  Quick answers to frequently asked questions.
+
+                <p className="mt-2 text-sm leading-6 text-gray-600">
+                  Clear answers before you start a project with us.
                 </p>
               </div>
 
-              <div className="space-y-4 sm:space-y-5 md:space-y-6">
+              <div className="space-y-3">
                 {faqs.map((faq, index) => (
-                  <div 
-                    key={index}
-                    className="animate-slide-up bg-white rounded-lg sm:rounded-xl p-4 sm:p-5 md:p-6 border border-gray-200 hover:border-[#FF6B00]/50 transition-all duration-300 hover:shadow-sm"
-                    style={{ animationDelay: `${300 + index * 100}ms` }}
+                  <div
+                    key={faq.question}
+                    className="group rounded-2xl border border-gray-100 bg-gradient-to-b from-white to-gray-50/60 p-4 transition-all duration-300 hover:border-[#FF6B00]/30"
                   >
-                    <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-2 sm:mb-3">
-                      {faq.question}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                      {faq.answer}
-                    </p>
+                    <div className="flex gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#FF6B00]/10 text-sm font-bold text-[#FF6B00]">
+                        {index + 1}
+                      </div>
+
+                      <div>
+                        <h4 className="font-bold leading-6 text-gray-950 transition-colors group-hover:text-[#FF6B00]">
+                          {faq.question}
+                        </h4>
+
+                        <p className="mt-2 text-sm leading-6 text-gray-600">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
-
-              {/* Additional Help */}
-              <div className="mt-6 sm:mt-8 p-4 sm:p-5 md:p-6 bg-gradient-to-r from-[#FF6B00]/10 to-[#FF8A33]/5 rounded-lg sm:rounded-xl border border-[#FF6B00]/20 animate-fade-in delay-700">
-                <h4 className="text-base sm:text-lg font-bold text-gray-900 mb-1.5 sm:mb-2">
-                  Need Immediate Help?
-                </h4>
-                <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4">
-                  Can't find what you're looking for? We're here to help.
-                </p>
-                <div className="flex flex-col xs:flex-row gap-2 sm:gap-3">
-                  <a
-                    href="mailto:info@akilinovatech.com"
-                    className="flex-1 bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] text-white! py-2 px-3 sm:py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center hover:shadow-md transition-all duration-300 active:scale-95 hover:scale-105 flex items-center justify-center gap-1.5 sm:gap-2"
-                  >
-                    <Mail className="h-3 w-3 sm:h-4 sm:w-4" />
-                    Email Support
-                  </a>
-                  <a
-                    href="tel:+254789874647"
-                    className="flex-1 border border-[#FF6B00] text-[#FF6B00] py-2 px-3 sm:py-2 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold text-center hover:bg-gradient-to-r hover:from-[#FF6B00] hover:to-[#FF8A33] hover:text-white transition-all duration-300 active:scale-95 hover:scale-105 flex items-center justify-center gap-1.5 sm:gap-2"
-                  >
-                    <Phone className="h-3 w-3 sm:h-4 sm:w-4" />
-                    Call Now
-                  </a>
-                </div>
-              </div>
             </div>
+
           </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+function FormField({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-semibold text-gray-800">
+        {label} {required && <span className="text-[#FF6B00]">*</span>}
+      </label>
+      {children}
     </div>
   );
 }

@@ -4,5 +4,6 @@
     "plaintext": "html",
     "css": "css",
     "scss": "css"
-  }
+  },
+  "prettier.bracketSameLine": true
 }

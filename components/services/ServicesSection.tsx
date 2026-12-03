@@ -8,7 +8,6 @@ import {
   Brain,
   Database,
   Shield,
-  Sparkles,
   ArrowRight,
   CheckCircle,
   GitBranch,
@@ -21,15 +20,6 @@ interface ServicesSectionProps {
   showDevelopmentProcess?: boolean;
   compactMode?: boolean; // New prop for simplified view
 }
-
-const serviceIcons = [
-  Code2, // Custom Web Development
-  Smartphone, // Mobile App Development
-  Cloud, // Cloud Solutions & DevOps
-  Brain, // AI & Machine Learning
-  Database, // Data Engineering & Analytics
-  Shield, // Cybersecurity & Compliance
-];
 
 export default function ServicesSection({
   serviceCount,
@@ -246,7 +236,7 @@ export default function ServicesSection({
 
                       {/* Features List */}
                       <div className="mb-4 sm:mb-6">
-                        <h4 className="text-xs sm:text-sm font-semibold text-orange-600 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
+                        <h4 className="text-xs sm:text-sm font-semibold text-orange-700 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
                           <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                           Key Features
                         </h4>
@@ -315,7 +305,7 @@ export default function ServicesSection({
 
                   {/* Features List */}
                   <div className="mb-4 sm:mb-5 md:mb-6">
-                    <h4 className="text-xs sm:text-sm font-semibold text-orange-600 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
+                    <h4 className="text-xs sm:text-sm font-semibold text-orange-700 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
                       <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
                       Key Features
                     </h4>
@@ -336,7 +326,7 @@ export default function ServicesSection({
 
                   {/* Technologies */}
                   <div className="mb-4 sm:mb-5 md:mb-6">
-                    <h4 className="text-xs sm:text-sm font-semibold text-orange-600 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
+                    <h4 className="text-xs sm:text-sm font-semibold text-orange-700 mb-2 sm:mb-3 uppercase tracking-wide flex items-center gap-1.5 sm:gap-2">
                       <Layers className="w-3 h-3 sm:w-4 sm:h-4" />
                       Technologies
                     </h4>
@@ -358,7 +348,7 @@ export default function ServicesSection({
 
                   {/* Learn More Link */}
                   {/* <div className="mt-4 sm:mt-5 md:mt-6 pt-4 sm:pt-5 md:pt-6 border-t border-gray-100">
-                    <button className="inline-flex items-center gap-1.5 sm:gap-2 text-orange-600 text-sm sm:text-base font-semibold hover:gap-2 sm:hover:gap-3 transition-all duration-300">
+                    <button className="inline-flex items-center gap-1.5 sm:gap-2 text-orange-700 text-sm sm:text-base font-semibold hover:gap-2 sm:hover:gap-3 transition-all duration-300">
                       Learn more
                       <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
                     </button>

@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles, Calendar, Zap, Shield, Globe, Target } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
 
 interface ServicesHeroProps {
   title?: string;
@@ -14,42 +13,10 @@ export default function ServicesHeroSection({
   subtitle = "Our Services",
   description = "End-to-end technology services designed to drive growth, enhance efficiency, and create sustainable digital transformation for African businesses.",
 }: ServicesHeroProps) {
-  const [isHovered, setIsHovered] = useState<"project" | "consultation" | null>(null);
-  const [isInView, setIsInView] = useState(false);
+
+  
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
 
-  // Check if mobile
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      { threshold: 0.1, rootMargin: "-50px" } // Reduced margin for mobile
-    );
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => {
-      if (containerRef.current) {
-        observer.unobserve(containerRef.current);
-      }
-    };
-  }, []);
 
   return (
     <section 

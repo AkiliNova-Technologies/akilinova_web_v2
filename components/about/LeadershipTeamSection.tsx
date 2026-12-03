@@ -123,7 +123,7 @@ export default function LeadershipTeamSection({
               <h3 className="text-lg sm:text-xl font-bold text-gray-900 text-center mb-1.5 sm:mb-2 line-clamp-1">
                 {member.name}
               </h3>
-              <div className="text-orange-600 font-semibold text-center text-sm sm:text-base mb-3 sm:mb-4 line-clamp-1">
+              <div className="text-orange-700 font-semibold text-center text-sm sm:text-base mb-3 sm:mb-4 line-clamp-1">
                 {member.role}
               </div>
 
@@ -154,7 +154,7 @@ export default function LeadershipTeamSection({
                     href={member.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-orange-100 hover:text-orange-600 transition-colors duration-300 flex-shrink-0"
+                    className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-orange-100 hover:text-orange-700 transition-colors duration-300 flex-shrink-0"
                     aria-label={`${member.name}'s LinkedIn`}
                   >
                     <Linkedin className="w-4 h-4 sm:w-4 sm:h-4 md:w-5 md:h-5" />
@@ -163,7 +163,7 @@ export default function LeadershipTeamSection({
                 {member.email && (
                   <a
                     href={`mailto:${member.email}`}
-                    className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-orange-100 hover:text-orange-600 transition-colors duration-300 flex-shrink-0"
+                    className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-orange-100 hover:text-orange-700 transition-colors duration-300 flex-shrink-0"
                     aria-label={`Email ${member.name}`}
                   >
                     <Mail className="w-4 h-4 sm:w-4 sm:h-4 md:w-5 md:h-5" />

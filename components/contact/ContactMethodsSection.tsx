@@ -31,7 +31,7 @@ const contactMethods = [
   {
     icon: <Clock className="h-8 w-8" />,
     title: "Business Hours",
-    description: "We're available to help you",
+    description: "We&apos;re available to help you",
     contact: "Mon - Fri: 8AM - 6PM EAT",
     action: "#",
     gradient: "from-[#FF6B00] to-[#FF8A33]",
@@ -59,7 +59,7 @@ export default function ContactMethodsSection() {
             </span>
           </h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto animate-slide-up delay-100">
-            Choose the most convenient way to get in touch with our team. We're
+            Choose the most convenient way to get in touch with our team. We&apos;re
             always ready to discuss your next project.
           </p>
         </div>

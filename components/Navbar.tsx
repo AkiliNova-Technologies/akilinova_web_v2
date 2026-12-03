@@ -2,15 +2,20 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { 
-  Menu, 
-  X, 
-  ChevronDown, 
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ChevronDown,
   ChevronRight,
-  Sparkles,
-  ArrowRight 
+  Menu,
 } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
 
 interface NavItem {
   label: string;
@@ -27,7 +32,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({
-  logo,
+  logo = "/nav-logo.png",
   brandName = "AkiliNova Technologies",
   navItems = [
     { label: "Home", href: "/" },
@@ -45,13 +50,21 @@ export default function Navbar({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(null);
+  const [mobileDropdownOpen, setMobileDropdownOpen] = useState<string | null>(
+    null,
+  );
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const router = useRouter();
+
+  const pressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const clickCountRef = useRef(0);
+  const clickResetTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      setIsScrolled(window.scrollY > 20);
     };
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -63,7 +76,12 @@ export default function Navbar({
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
     document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
@@ -81,16 +99,60 @@ export default function Navbar({
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isMenuOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isMenuOpen]);
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  const goToHome = () => {
+    closeMenu();
+    router.push("/");
+  };
+
+  const goToAdminLogin = () => {
+    closeMenu();
+    router.push("/admin/auth/login");
+  };
+
+  const handleBrandClick = () => {
+    clickCountRef.current += 1;
+
+    if (clickResetTimerRef.current) {
+      clearTimeout(clickResetTimerRef.current);
+    }
+
+    clickResetTimerRef.current = setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 3000);
+
+    if (clickCountRef.current >= 7) {
+      clickCountRef.current = 0;
+
+      if (clickResetTimerRef.current) {
+        clearTimeout(clickResetTimerRef.current);
+      }
+
+      goToAdminLogin();
+    }
+  };
+
+  const handlePressStart = () => {
+    pressTimerRef.current = setTimeout(() => {
+      goToAdminLogin();
+    }, 1500);
+  };
+
+  const handlePressEnd = () => {
+    if (pressTimerRef.current) {
+      clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = null;
+    }
+  };
+
   const closeMenu = () => {
     setIsMenuOpen(false);
     setMobileDropdownOpen(null);
@@ -104,74 +166,74 @@ export default function Navbar({
     setMobileDropdownOpen(mobileDropdownOpen === label ? null : label);
   };
 
-  const handleNavClick = (item: NavItem) => {
-    if (item.dropdown) {
-      toggleDropdown(item.label);
-    } else {
-      closeMenu();
-    }
-  };
-
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 duration-200 ${
           isScrolled
-            ? "bg-white/95 backdrop-blur-xl shadow-lg border-b border-gray-100"
-            : "bg-gradient-to-b from-gray-900/90 via-gray-900/80 to-transparent backdrop-blur-md"
-        } ${className}`}
-      >
+            ? "bg-white shadow-lg border-gray-100"
+            : "bg-gradient-to-b from-gray-900/90 via-gray-900/40 to-transparent backdrop-blur-2xs"
+        } ${className}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16 lg:h-20">
             {/* Logo */}
             <div className="flex items-center gap-3 relative z-[60]">
-              <Link
-                href="/"
-                className="flex items-center gap-3 group"
-                onClick={closeMenu}
-              >
+              <button
+                type="button"
+                onClick={goToHome}
+                onDoubleClick={handleBrandClick}
+                onMouseDown={handlePressStart}
+                onMouseUp={handlePressEnd}
+                onMouseLeave={handlePressEnd}
+                onTouchStart={handlePressStart}
+                onTouchEnd={handlePressEnd}
+                className="flex items-center gap-3 group text-left"
+                aria-label="AkiliNova Technologies">
                 {logo ? (
                   <img
-                    className="h-8 w-8 lg:h-10 lg:w-10 transition-transform duration-300 group-hover:scale-110"
+                    className="h-10 w-10 lg:h-12 lg:w-12 rounded-full transition-transform duration-300 group-hover:scale-105"
                     src={logo}
                     alt={`${brandName} logo`}
                   />
                 ) : (
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full blur opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
+                  <div className="h-10 w-10 rounded-full bg-orange-500" />
                 )}
-                <span
-                  className={`text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight transition-colors duration-300 ${
-                    isScrolled
-                      ? "bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent"
-                      : "text-white"
-                  } group-hover:scale-105 transition-transform duration-300`}
-                >
-                  {brandName}
-                </span>
-              </Link>
+
+                <div className="flex flex-col leading-none">
+                  <span
+                    className={`font-black tracking-tight text-xl sm:text-2xl ${
+                      isScrolled ? "text-gray-900" : "text-white"
+                    }`}>
+                    Akili<span className="text-orange-500">Nova</span>
+                  </span>
+
+                  <span
+                    className={`mt-0.5 text-[10px] uppercase tracking-[0.35em] ${
+                      isScrolled ? "text-gray-500" : "text-white/60"
+                    }`}>
+                    TECHNOLOGIES
+                  </span>
+                </div>
+              </button>
             </div>
 
             {/* Desktop Nav */}
             <div
               className="hidden lg:flex items-center gap-1"
-              ref={dropdownRef}
-            >
+              ref={dropdownRef}>
               {navItems.map((item) => (
                 <div key={item.href} className="relative">
                   {item.dropdown ? (
                     <div className="relative">
                       <button
                         onClick={() => toggleDropdown(item.label)}
-                        className={`flex items-center gap-1 px-4 py-2 rounded-xl font-medium transition-all duration-300 ${
+                        className={`flex items-center gap-1 px-4 py-2 rounded-md font-medium transition-all duration-300 ${
                           pathname.startsWith(item.href)
-                            ? "text-orange-600 bg-orange-50"
+                            ? "text-orange-700 bg-orange-50"
                             : isScrolled
-                            ? "text-gray-700 hover:text-orange-600 hover:bg-gray-50"
-                            : "text-white/90 hover:text-white hover:bg-white/10"
-                        }`}
-                      >
+                              ? "text-gray-700 hover:text-orange-700 hover:bg-gray-50"
+                              : "text-white/90 hover:text-white hover:bg-white/10"
+                        }`}>
                         {item.label}
                         <ChevronDown
                           className={`h-4 w-4 transition-transform duration-300 ${
@@ -181,16 +243,15 @@ export default function Navbar({
                       </button>
 
                       {openDropdown === item.label && (
-                        <div className="absolute top-full left-0 mt-2 w-64 bg-white/95 backdrop-blur-xl rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-fadeIn">
+                        <div className="absolute top-full left-0 mt-2 w-64 bg-white/95 backdrop-blur-xl rounded-md shadow-sm border border-gray-200 overflow-hidden animate-fadeIn">
                           <div className="py-2">
                             {item.dropdown.map((subItem, index) => (
                               <Link
                                 key={subItem.href}
                                 href={subItem.href}
-                                className="block px-4 py-3 text-gray-700 hover:text-orange-600 hover:bg-orange-50/50 transition-colors duration-200 group"
+                                className="block px-4 py-3 text-gray-700 hover:text-orange-700 hover:bg-orange-50/50 transition-colors duration-200 group"
                                 onClick={() => setOpenDropdown(null)}
-                                style={{ animationDelay: `${index * 50}ms` }}
-                              >
+                                style={{ animationDelay: `${index * 50}ms` }}>
                                 <div className="flex items-center gap-3">
                                   <div className="w-1.5 h-1.5 bg-gray-300 rounded-full group-hover:bg-orange-500 group-hover:scale-125 transition-all duration-300" />
                                   <span className="font-medium">
@@ -209,12 +270,11 @@ export default function Navbar({
                       href={item.href}
                       className={`px-4 py-4 rounded-md font-medium transition-all duration-300 relative group ${
                         pathname === item.href
-                          ? "text-orange-600"
+                          ? "text-orange-700"
                           : isScrolled
-                          ? "text-gray-700 hover:text-orange-600"
-                          : "text-white/90 hover:text-white"
-                      }`}
-                    >
+                            ? "text-gray-700 hover:text-orange-700"
+                            : "text-white/90 hover:text-white"
+                      }`}>
                       {item.label}
                       <span
                         className={`absolute bottom-1 left-1/2 transform -translate-x-1/2 h-0.5 w-0 ${
@@ -229,193 +289,196 @@ export default function Navbar({
               ))}
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={toggleMenu}
-              className={`lg:hidden p-2.5 rounded-xl transition-all duration-300 relative z-[60] ${
-                isScrolled
-                  ? "text-gray-900 hover:bg-gray-100"
-                  : "text-white hover:bg-white/10"
-              }`}
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            >
-              <div className="relative w-6 h-6">
-                <span
-                  className={`absolute top-1/2 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMenuOpen
-                      ? "rotate-45 translate-y-0"
-                      : "-translate-y-2"
+            {/* Mobile Menu Sheet */}
+            <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+              <SheetTrigger asChild>
+                <button
+                  className={`lg:hidden rounded-md p-2.5 transition-all duration-300 ${
+                    isScrolled
+                      ? "text-gray-900 hover:bg-gray-100"
+                      : "text-white hover:bg-white/10"
                   }`}
-                />
-                <span
-                  className={`absolute top-1/2 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMenuOpen ? "opacity-0" : "opacity-100"
-                  }`}
-                />
-                <span
-                  className={`absolute top-1/2 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMenuOpen
-                      ? "-rotate-45 translate-y-0"
-                      : "translate-y-2"
-                  }`}
-                />
-              </div>
-            </button>
+                  aria-label="Open menu">
+                  <Menu className="size-6" />
+                </button>
+              </SheetTrigger>
+
+              <SheetContent
+                side="right"
+                className="flex flex-col border-l border-border p-0 w-[85vw] max-w-[360px] bg-background    animate-slideInRight ">
+                <SheetHeader className="border-b border-border px-6 py-5 text-left">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <SheetTitle>
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={logo}
+                            alt={brandName}
+                            className="size-10 rounded-full object-cover"
+                          />
+
+                          <div>
+                            <h3 className="font-bold text-gray-950">
+                              AkiliNova Technologies
+                            </h3>
+
+                            <p className="text-xs font-medium text-gray-500">
+                              Building Africa&apos;s Digital Future
+                            </p>
+                          </div>
+                        </div>
+                      </SheetTitle>
+                    </div>
+                  </div>
+                </SheetHeader>
+
+                <div className="flex-1 overflow-y-auto px-4 py-0">
+                  <div className="mb-4 px-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      Navigation
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    {navItems.map((item) => {
+                      const isActive =
+                        pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`);
+
+                      if (item.dropdown) {
+                        const isDropdownOpen =
+                          mobileDropdownOpen === item.label;
+
+                        return (
+                          <div key={item.href} className="space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleMobileDropdown(item.label)}
+                              className={`flex w-full items-center justify-between border-l-2 px-4 py-3 text-left text-sm font-medium transition-all ${
+                                isActive
+                                  ? "border-orange-500 bg-orange-50 text-orange-700"
+                                  : "border-transparent text-gray-700 hover:border-gray-200 hover:bg-gray-50"
+                              }`}>
+                              <span className="flex items-center gap-3">
+                                {item.icon && (
+                                  <span className="text-orange-500">
+                                    {item.icon}
+                                  </span>
+                                )}
+                                {item.label}
+                              </span>
+
+                              <ChevronDown
+                                className={`size-4 transition-transform ${
+                                  isDropdownOpen
+                                    ? "rotate-180 text-orange-500"
+                                    : "text-gray-400"
+                                }`}
+                              />
+                            </button>
+
+                            <div
+                              className={`grid transition-all duration-300 ${
+                                isDropdownOpen
+                                  ? "grid-rows-[1fr] opacity-100"
+                                  : "grid-rows-[0fr] opacity-0"
+                              }`}>
+                              <div className="overflow-hidden">
+                                <div className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3">
+                                  {item.dropdown.map((subItem) => {
+                                    const isSubActive =
+                                      pathname === subItem.href;
+
+                                    return (
+                                      <SheetClose asChild key={subItem.href}>
+                                        <Link
+                                          href={subItem.href}
+                                          className={`group flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition-all ${
+                                            isSubActive
+                                              ? "text-orange-700"
+                                              : "text-gray-500 hover:text-orange-700"
+                                          }`}>
+                                          <span
+                                            className={`size-1.5 rounded-full transition-all ${
+                                              isSubActive
+                                                ? "bg-orange-500"
+                                                : "bg-gray-300 group-hover:bg-orange-400"
+                                            }`}
+                                          />
+
+                                          <span className="flex-1">
+                                            {subItem.label}
+                                          </span>
+
+                                          <ChevronRight className="size-4 text-gray-300 transition-all group-hover:translate-x-1 group-hover:text-orange-400" />
+                                        </Link>
+                                      </SheetClose>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <SheetClose asChild key={item.href}>
+                          <Link
+                            href={item.href}
+                            className={`group flex items-center justify-between border-l-2 px-4 py-3 text-sm font-medium transition-all ${
+                              isActive
+                                ? "border-orange-500 bg-orange-50 text-orange-700"
+                                : "border-transparent text-gray-700 hover:border-gray-200 hover:bg-gray-50"
+                            }`}>
+                            <span className="flex items-center gap-3">
+                              {item.icon && (
+                                <span className="text-orange-500">
+                                  {item.icon}
+                                </span>
+                              )}
+                              {item.label}
+                            </span>
+
+                            <ChevronRight
+                              className={`size-4 transition-all ${
+                                isActive
+                                  ? "text-orange-500"
+                                  : "text-gray-300 group-hover:translate-x-1 group-hover:text-orange-400"
+                              }`}
+                            />
+                          </Link>
+                        </SheetClose>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 bg-gradient-to-r from-white to-orange-50 p-5">
+                  <SheetClose asChild>
+                    <Link
+                      href="/contact"
+                      className="group flex w-full items-center justify-center gap-2 rounded-md bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-orange-600 mb-4 ">
+                      Get in Touch
+                    </Link>
+                  </SheetClose>
+
+                  <div className="mb-4 rounded-lg border border-orange-100 bg-orange-50 p-4">
+                    <p className="text-sm font-medium text-gray-900">
+                      Need a custom solution?
+                    </p>
+
+                    <p className="mt-1 text-xs text-gray-600">
+                      Talk to our team about websites, mobile apps, AI
+                      automation, and business systems.
+                    </p>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </nav>
-
-      {/* Mobile Menu Overlay */}
-      {isMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] lg:hidden animate-fadeIn"
-          onClick={closeMenu}
-        />
-      )}
-
-      {/* Mobile Menu Drawer */}
-      <div
-        className={`fixed top-0 right-0 bottom-0 w-full sm:w-96 bg-white z-[55] lg:hidden transform transition-transform duration-300 ease-out shadow-2xl ${
-          isMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex flex-col h-full">
-          {/* Mobile Menu Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-orange-50 to-white">
-            <div className="flex items-center gap-3">
-              {logo ? (
-                <img
-                  className="h-8 w-8"
-                  src={logo}
-                  alt={`${brandName} logo`}
-                />
-              ) : (
-                <div className="h-8 w-8 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 flex items-center justify-center">
-                  <Sparkles className="h-4 w-4 text-white" />
-                </div>
-              )}
-              <span className="text-lg font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-                Menu
-              </span>
-            </div>
-            <button
-              onClick={closeMenu}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              aria-label="Close menu"
-            >
-              <X className="h-5 w-5 text-gray-600" />
-            </button>
-          </div>
-
-          {/* Mobile Menu Content */}
-          <div className="flex-1 overflow-y-auto py-4">
-            <div className="space-y-1 px-4">
-              {navItems.map((item, index) => (
-                <div
-                  key={item.href}
-                  className="animate-slideInRight"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  {item.dropdown ? (
-                    <div className="space-y-1">
-                      <button
-                        onClick={() => toggleMobileDropdown(item.label)}
-                        className={`w-full flex items-center justify-between px-4 py-4 rounded-sm font-semibold transition-all duration-300 ${
-                          pathname.startsWith(item.href)
-                            ? "text-orange-600 bg-gradient-to-r from-orange-50 to-orange-100 shadow-none"
-                            : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          {item.icon && <span className="text-orange-500">{item.icon}</span>}
-                          {item.label}
-                        </span>
-                        <ChevronDown
-                          className={`h-5 w-5 transition-transform duration-300 ${
-                            mobileDropdownOpen === item.label ? "rotate-180 text-orange-500" : "text-gray-400"
-                          }`}
-                        />
-                      </button>
-
-                      {/* Mobile Dropdown Items */}
-                      <div
-                        className={`overflow-hidden transition-all duration-300 ${
-                          mobileDropdownOpen === item.label
-                            ? "max-h-96 opacity-100"
-                            : "max-h-0 opacity-0"
-                        }`}
-                      >
-                        <div className="ml-4 mt-1 pl-4 border-l-2 border-orange-200 space-y-1">
-                          {item.dropdown.map((subItem, subIndex) => (
-                            <Link
-                              key={subItem.href}
-                              href={subItem.href}
-                              onClick={closeMenu}
-                              className={`flex items-center gap-3 py-3 px-4 rounded-lg font-medium transition-all duration-200 group ${
-                                pathname === subItem.href
-                                  ? "text-orange-600 bg-orange-50"
-                                  : "text-gray-600 hover:text-orange-600 hover:bg-orange-50/50 active:bg-orange-100"
-                              }`}
-                              style={{ animationDelay: `${(index + subIndex) * 30}ms` }}
-                            >
-                              <div className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                                pathname === subItem.href
-                                  ? "bg-orange-500 scale-125"
-                                  : "bg-gray-300 group-hover:bg-orange-400 group-hover:scale-110"
-                              }`} />
-                              <span className="flex-1">{subItem.label}</span>
-                              <ChevronRight className={`h-4 w-4 transition-all duration-300 ${
-                                pathname === subItem.href
-                                  ? "opacity-100 translate-x-0 text-orange-500"
-                                  : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 text-gray-400"
-                              }`} />
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      onClick={closeMenu}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl font-semibold transition-all duration-300 group ${
-                        pathname === item.href
-                          ? "text-orange-600 bg-gradient-to-r from-orange-50 to-orange-100 shadow-none"
-                          : "text-gray-700 hover:bg-gray-50 active:bg-gray-100"
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        {item.icon && <span className="text-orange-500">{item.icon}</span>}
-                        {item.label}
-                      </span>
-                      {pathname === item.href && (
-                        <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                      )}
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile Menu Footer */}
-          <div className="p-6 border-t border-gray-200 bg-gradient-to-r from-white to-orange-50">
-            <button
-              onClick={closeMenu}
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-3 rounded-xl font-bold hover:shadow-xl hover:shadow-orange-500/30 transition-all duration-300 active:scale-95 group"
-            >
-              <span className="flex items-center justify-center gap-2">
-                Get Started
-                <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-              </span>
-            </button>
-            
-            <p className="text-center text-xs text-gray-500 mt-4">
-              Ready to transform your ideas into reality
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* Styles */}
       <style jsx global>{`

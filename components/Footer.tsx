@@ -1,12 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import {
   Mail,
   Phone,
   MapPin,
-  Sparkles,
-  Globe,
   Twitter,
   Linkedin,
   Instagram,
@@ -14,6 +12,7 @@ import {
   Send,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface FooterSection {
   title: string;
@@ -25,6 +24,8 @@ interface FooterSection {
 }
 
 interface FooterProps {
+  logo?: string;
+  brandName?: string;
   companyName?: string;
   description?: string;
   year?: number;
@@ -38,6 +39,8 @@ interface FooterProps {
 }
 
 const Footer: React.FC<FooterProps> = ({
+  logo = "/nav-logo.png",
+  brandName = "AkiliNova Technologies",
   companyName = "AkiliNova Technologies",
   description = "Pioneering digital transformation across Africa with innovative technology solutions.",
   year = new Date().getFullYear(),
@@ -79,6 +82,12 @@ const Footer: React.FC<FooterProps> = ({
 }) => {
   const [email, setEmail] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  
+    const router = useRouter();
+  
+    const pressTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const clickCountRef = useRef(0);
+    const clickResetTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +101,51 @@ const Footer: React.FC<FooterProps> = ({
     }, 1000);
   };
 
+  const goToHome = () => {
+    
+    router.push("/");
+  };
+
+  const goToAdminLogin = () => {
+    
+    router.push("/admin/auth/login");
+  };
+
+  const handleBrandClick = () => {
+    clickCountRef.current += 1;
+
+    if (clickResetTimerRef.current) {
+      clearTimeout(clickResetTimerRef.current);
+    }
+
+    clickResetTimerRef.current = setTimeout(() => {
+      clickCountRef.current = 0;
+    }, 3000);
+
+    if (clickCountRef.current >= 7) {
+      clickCountRef.current = 0;
+
+      if (clickResetTimerRef.current) {
+        clearTimeout(clickResetTimerRef.current);
+      }
+
+      goToAdminLogin();
+    }
+  };
+
+  const handlePressStart = () => {
+    pressTimerRef.current = setTimeout(() => {
+      goToAdminLogin();
+    }, 1500);
+  };
+
+  const handlePressEnd = () => {
+    if (pressTimerRef.current) {
+      clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = null;
+    }
+  };
+
   const socialLinks = [
     { icon: <Twitter className="h-5 w-5" />, href: "https://twitter.com", label: "Twitter" },
     { icon: <Linkedin className="h-5 w-5" />, href: "https://linkedin.com", label: "LinkedIn" },
@@ -100,10 +154,10 @@ const Footer: React.FC<FooterProps> = ({
   ];
 
   const legalLinks = [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/terms" },
-    { label: "Cookie Policy", href: "/cookies" },
-    { label: "Security", href: "/security" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Terms of Service", href: "/terms-of-service" },
+    { label: "Cookie Policy", href: "/cookie-policy" },
+    { label: "Legal Center", href: "/legal" },
   ];
 
   return (
@@ -130,10 +184,42 @@ const Footer: React.FC<FooterProps> = ({
           {/* Brand Column */}
           <div className="lg:col-span-1">
             <div className="flex flex-row items-center gap-3 mb-6">
-              <div>
-                <h3 className="text-2xl font-bold text-white">{companyName}</h3>
-                <span className="text-xs text-orange-400 font-medium tracking-wider">PAN-AFRICAN</span>
-              </div>
+              {/* Logo */}
+            <div className="flex items-center gap-3 relative z-[60]">
+              <button
+                type="button"
+                onClick={goToHome}
+                onDoubleClick={handleBrandClick}
+                onMouseDown={handlePressStart}
+                onMouseUp={handlePressEnd}
+                onMouseLeave={handlePressEnd}
+                onTouchStart={handlePressStart}
+                onTouchEnd={handlePressEnd}
+                className="flex items-center gap-3 group text-left"
+                aria-label="AkiliNova Technologies">
+                {logo ? (
+                  <img
+                    className="h-10 w-10 lg:h-12 lg:w-12 rounded-full transition-transform duration-300 group-hover:scale-105"
+                    src={logo}
+                    alt={`${brandName} logo`}
+                  />
+                ) : (
+                  <div className="h-10 w-10 rounded-full bg-orange-500" />
+                )}
+
+                <div className="flex flex-col leading-none">
+                  <span
+                    className={`font-black tracking-tight text-xl sm:text-2xl text-white`}>
+                    Akili<span className="text-orange-500">Nova</span>
+                  </span>
+
+                  <span
+                    className={`mt-0.5 text-[10px] uppercase tracking-[0.35em] ${"text-white/60"}`}>
+                    TECHNOLOGIES
+                  </span>
+                </div>
+              </button>
+            </div>
             </div>
 
             <p className="text-gray-300 text-sm mb-8 leading-relaxed">

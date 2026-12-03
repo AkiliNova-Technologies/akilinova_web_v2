@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import * as React from "react";
 import {
@@ -71,6 +71,7 @@ export interface TableAction<TData extends TableData> {
   label: string | ((item: TData) => string);
   icon: React.ReactNode | ((item: TData) => React.ReactNode);
   onClick: (item: TData) => void;
+  render?: (item: TData) => React.ReactNode;
   disabled?: boolean | ((item: TData) => boolean);
 }
 
@@ -117,7 +118,7 @@ const renderValue = (value: unknown): React.ReactNode => {
   }
 
   if (typeof value === "string") {
-    // Check if it's a date string
+    // Check if it&apos;s a date string
     if (!isNaN(Date.parse(value))) {
       return defaultCellRenderers.date(value);
     }
@@ -170,7 +171,7 @@ function DataTable<TData extends TableData>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
+    [],
   );
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState({
@@ -262,27 +263,36 @@ function DataTable<TData extends TableData>({
     if (actions.length > 0) {
       baseColumns.push({
         id: "actions",
-        header: () => <div className="flex justify-end"></div>,
+        header: () => (
+          <div className={`flex ${getAlignmentClass("right")}`}>
+            Actions
+          </div>
+        ),
         cell: ({ row }) => {
           const item = row.original;
 
           return (
             <div className="flex items-center gap-3 justify-end">
               {actions.map((action, index) => {
-                // Handle dynamic label
+                if (action.render) {
+                  return (
+                    <React.Fragment key={index}>
+                      {action.render(item)}
+                    </React.Fragment>
+                  );
+                }
+
                 const label =
                   typeof action.label === "function"
                     ? action.label(item)
                     : action.label || action.type;
 
-                // Handle dynamic icon
                 const icon =
                   typeof action.icon === "function"
                     ? action.icon(item)
                     : action.icon ||
                       defaultIcons[action.type as keyof typeof defaultIcons];
 
-                // Handle dynamic disabled
                 const disabled =
                   typeof action.disabled === "function"
                     ? action.disabled(item)
@@ -358,12 +368,12 @@ function DataTable<TData extends TableData>({
       <div className="flex items-center justify-between">
         <div className="flex flex-col items-start">
           <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-          <p className="text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
       </div>
 
       <div className="relative flex flex-col gap-4 overflow-auto">
-        <div className="overflow-hidden rounded-none border">
+        <div className="overflow-hidden border rounded-lg">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-[#FAFAFA] dark:bg-[#00000040]">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -382,7 +392,7 @@ function DataTable<TData extends TableData>({
                           ? null
                           : flexRender(
                               header.column.columnDef.header,
-                              header.getContext()
+                              header.getContext(),
                             )}
                       </TableHead>
                     );
@@ -423,7 +433,7 @@ function DataTable<TData extends TableData>({
                         >
                           {flexRender(
                             cell.column.columnDef.cell,
-                            cell.getContext()
+                            cell.getContext(),
                           )}
                         </TableCell>
                       );

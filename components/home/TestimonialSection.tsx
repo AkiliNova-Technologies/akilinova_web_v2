@@ -14,8 +14,7 @@ export default function TestimonialSection() {
       rating: 5,
       achievement: "Scaled to 5 countries",
       duration: "6 months",
-      avatarColor: "from-blue-500 to-cyan-500",
-      metric: "500% growth"
+      avatarColor: "from-orange-500 to-red-500",
     },
     {
       id: 2,
@@ -27,8 +26,7 @@ export default function TestimonialSection() {
       rating: 5,
       achievement: "100,000+ customers",
       duration: "8 months",
-      avatarColor: "from-green-500 to-emerald-500",
-      metric: "99.9% uptime"
+      avatarColor: "from-orange-500 to-red-500",
     },
     {
       id: 3,
@@ -40,8 +38,7 @@ export default function TestimonialSection() {
       rating: 5,
       achievement: "40% cost reduction",
       duration: "12 months",
-      avatarColor: "from-purple-500 to-pink-500",
-      metric: "2x efficiency"
+      avatarColor: "from-orange-500 to-red-500",
     },
   ];
 
@@ -102,15 +99,13 @@ export default function TestimonialSection() {
                 </div>
                 
                 {/* Quote Icon */}
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors duration-300 flex-shrink-0">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-md sm:rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 group-hover:bg-orange-50 group-hover:text-orange-700 transition-colors duration-300 flex-shrink-0">
                   <Quote className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
 
               {/* Content */}
-              <blockquote className="text-gray-700 italic mb-4 sm:mb-5 md:mb-6 leading-relaxed text-sm sm:text-base line-clamp-4 sm:line-clamp-4">
-                "{testimonial.content}"
-              </blockquote>
+              <blockquote className="text-gray-700 italic mb-4 sm:mb-5 md:mb-6 leading-relaxed text-sm sm:text-base line-clamp-4 sm:line-clamp-4">&ldquo;{testimonial.content}&rdquo;</blockquote>
 
             
 
@@ -125,16 +120,6 @@ export default function TestimonialSection() {
                 
                 <div className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs sm:text-sm font-medium group-hover:bg-orange-100 group-hover:text-orange-700 transition-colors duration-300">
                   {testimonial.duration}
-                </div>
-              </div>
-
-              {/* Metric (hidden on smallest screens) */}
-              <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-100 hidden sm:block">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-500">Impact</span>
-                  <span className="text-sm font-semibold text-orange-600">
-                    {testimonial.metric}
-                  </span>
                 </div>
               </div>
             </div>

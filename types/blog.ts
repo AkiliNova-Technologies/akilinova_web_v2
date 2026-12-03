@@ -1,15 +1,17 @@
+export type BlogStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED"
+
 export interface BlogAuthor {
-  id?: string; // Make id optional
-  name: string;
-  avatar?: string;
-  role?: string;
-  bio?: string;
-  website?: string;
+  id?: string
+  name: string
+  avatar?: string | null
+  role?: string | null
+  bio?: string | null
+  website?: string | null
   socialLinks?: {
-    twitter?: string;
-    linkedin?: string;
-    github?: string;
-  };
+    twitter?: string | null
+    linkedin?: string | null
+    github?: string | null
+  }
 }
 
 export interface BlogCategory {
@@ -19,31 +21,39 @@ export interface BlogCategory {
 }
 
 export interface BlogPost {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  content: string;
-  featuredImage: string;
-  author: BlogAuthor;
-  categories: BlogCategory[];
-  tags: string[];
-  readTime: number;
-  publishedAt: string;
-  updatedAt: string;
-  isPublished: boolean;
-  isFeatured: boolean;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  metaDescription?: string;
-  metaKeywords?: string[];
-  canonicalUrl?: string;
-  seoTitle?: string;
-  allowComments?: boolean;
-  status?: "draft" | "published" | "archived";
-  scheduledAt?: string;
-  [key: string]: any;
+  id: string
+  title: string
+  slug: string
+  excerpt: string
+  content: string
+  featuredImage?: string | null
+
+  author?: BlogAuthor | null
+  categories: BlogCategory[]
+  tags: string[]
+
+  readTime: number
+  publishedAt?: string | null
+  updatedAt: string
+  createdAt?: string
+
+  isPublished: boolean
+  isFeatured: boolean
+  allowComments: boolean
+
+  viewCount: number
+  likeCount: number
+  commentCount: number
+
+  seoTitle?: string | null
+  metaDescription?: string | null
+  metaKeywords: string[]
+  canonicalUrl?: string | null
+
+  status: BlogStatus
+  scheduledAt?: string | null
+
+  [key: string]: unknown
 }
 
 export interface BlogListResponse {

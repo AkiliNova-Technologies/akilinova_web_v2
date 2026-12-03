@@ -59,7 +59,7 @@ const blogStorage = {
       try {
         const cacheData = {
           data,
-          timestamp: Date.now(),
+          timestamp: new Date().getTime(),
         };
         localStorage.setItem("blogs_cache", JSON.stringify(cacheData));
       } catch (error) {
@@ -80,7 +80,7 @@ const blogStorage = {
 
   isCacheValid: (timestamp: number): boolean => {
     const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
-    return Date.now() - timestamp < CACHE_DURATION;
+    return new Date().getTime() - timestamp < CACHE_DURATION;
   },
 };
 
@@ -363,7 +363,7 @@ const blogSlice = createSlice({
           hasNext: action.payload.hasNext,
           hasPrev: action.payload.hasPrev,
         };
-        state.lastFetched = Date.now();
+        state.lastFetched = new Date().getTime();
         state.error = null;
         console.log("✅ Blogs loaded successfully");
       })
@@ -402,7 +402,7 @@ const blogSlice = createSlice({
           hasNext: action.payload.hasNext,
           hasPrev: action.payload.hasPrev,
         };
-        state.lastFetched = Date.now();
+        state.lastFetched = new Date().getTime();
         state.error = null;
         console.log("✅ Featured blogs loaded successfully");
       })
@@ -427,7 +427,7 @@ const blogSlice = createSlice({
           hasNext: action.payload.hasNext,
           hasPrev: action.payload.hasPrev,
         };
-        state.lastFetched = Date.now();
+        state.lastFetched = new Date().getTime();
         state.error = null;
         console.log("✅ Category blogs loaded successfully");
       })

@@ -35,14 +35,17 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: #0b1220;
+  --sidebar-foreground: #f8fafc;
+
+  --sidebar-primary: #e65100;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: rgba(230, 81, 0, 0.12);
+  --sidebar-accent-foreground: #ffffff;
+
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-ring: #e65100;
 }
 
 html {
@@ -50,9 +53,9 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   line-height: 1.7;
   font-size: 1.125rem; /* 18px base for better readability */
   -webkit-font-smoothing: antialiased;
@@ -76,7 +79,6 @@ body {
   transition: all 0.2s ease;
 }
 
-
 /* Ensure images don't cause layout shift */
 img {
   height: auto;
@@ -95,7 +97,9 @@ img {
 
 /* Simple card hover effect */
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .card-hover:hover {
@@ -168,14 +172,17 @@ img {
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --sidebar: #08101d;
+  --sidebar-foreground: #f8fafc;
+
+  --sidebar-primary: #ff6b1a;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: rgba(255, 107, 26, 0.14);
+  --sidebar-accent-foreground: #ffffff;
+
+  --sidebar-border: rgba(255, 255, 255, 0.05);
+  --sidebar-ring: #ff6b1a;
 }
 
 @layer base {
@@ -186,7 +193,6 @@ img {
     @apply bg-background text-foreground;
   }
 }
-
 
 /* app/globals.css or create a new file app/animations.css */
 @keyframes slide-up {
@@ -210,7 +216,8 @@ img {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -231,7 +238,6 @@ img {
   animation: pulse 2s infinite;
 }
 
-
 /* For WebKit browsers (Chrome, Safari, Edge) */
 ::-webkit-scrollbar {
   width: 12px;
@@ -244,17 +250,17 @@ img {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #FF8A33, #FF6B00);
+  background: linear-gradient(to bottom, #ff8a33, #ff6b00);
   border-radius: 6px;
   border: 2px solid #f5f5f5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #FF6B00, #FF8A33);
+  background: linear-gradient(to bottom, #ff6b00, #ff8a33);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background: linear-gradient(to bottom, #E65100, #FF6B00);
+  background: linear-gradient(to bottom, #e65100, #ff6b00);
 }
 
 ::-webkit-scrollbar-corner {
@@ -264,7 +270,7 @@ img {
 /* For Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #FF6B00 #f5f5f5;
+  scrollbar-color: #ff6b00 #f5f5f5;
 }
 
 /* For Internet Explorer & Edge Legacy */
@@ -308,12 +314,12 @@ body {
 }
 
 .horizontal-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to right, #FF8A33, #FF6B00);
+  background: linear-gradient(to right, #ff8a33, #ff6b00);
   border-radius: 4px;
 }
 
 .horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to right, #FF6B00, #FF8A33);
+  background: linear-gradient(to right, #ff6b00, #ff8a33);
 }
 
 /* Custom scrollbar for dark mode */
@@ -321,24 +327,24 @@ body {
   .dark ::-webkit-scrollbar-track {
     background: #2d3748;
   }
-  
+
   .dark ::-webkit-scrollbar-thumb {
     background: linear-gradient(to bottom, #ff8a33, #ff6b00);
     border-color: #2d3748;
   }
-  
+
   .dark ::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(to bottom, #ff6b00, #ff8a33);
   }
-  
+
   .dark * {
-    scrollbar-color: #FF6B00 #2d3748;
+    scrollbar-color: #ff6b00 #2d3748;
   }
-  
+
   .dark .thin-scrollbar::-webkit-scrollbar-thumb {
     background: rgba(255, 107, 0, 0.6);
   }
-  
+
   .dark .horizontal-scrollbar::-webkit-scrollbar-track {
     background: #374151;
   }
@@ -361,22 +367,23 @@ html {
 
 /* Gradient scrollbar for special sections */
 .gradient-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #FF6B00 0%, #FF8A33 50%, #FFA726 100%);
+  background: linear-gradient(135deg, #ff6b00 0%, #ff8a33 50%, #ffa726 100%);
   border-radius: 6px;
 }
 
 .gradient-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #E65100 0%, #FF6B00 50%, #FF8A33 100%);
+  background: linear-gradient(135deg, #e65100 0%, #ff6b00 50%, #ff8a33 100%);
 }
 
 /* Animated scrollbar */
 .animated-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #FF6B00, #FF8A33);
+  background: linear-gradient(to bottom, #ff6b00, #ff8a33);
   animation: scrollbarPulse 3s infinite;
 }
 
 @keyframes scrollbarPulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -395,13 +402,13 @@ html {
 }
 
 .filter-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to right, #FF8A33, #FF6B00);
+  background: linear-gradient(to right, #ff8a33, #ff6b00);
   border-radius: 4px;
   border: 2px solid #f3f4f6;
 }
 
 .filter-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to right, #FF6B00, #FF8A33);
+  background: linear-gradient(to right, #ff6b00, #ff8a33);
 }
 
 /* Smooth transition for scrollbar */
@@ -409,13 +416,12 @@ html {
   transition: all 0.3s ease;
 }
 
-
 /* Print styles - hide scrollbar when printing */
 @media print {
   ::-webkit-scrollbar {
     display: none;
   }
-  
+
   * {
     scrollbar-width: none;
   }

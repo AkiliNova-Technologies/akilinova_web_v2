@@ -1,0 +1,911 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CalendarEventType {
+  EVENT
+  MEETING
+  TASK
+  REMINDER
+  APPOINTMENT
+  DEADLINE
+}
+
+enum CalendarEventStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum CalendarPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum CalendarVisibility {
+  PRIVATE
+  TEAM
+  PUBLIC
+}
+
+enum CalendarAttendeeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  TENTATIVE
+}
+
+enum CalendarReminderMethod {
+  EMAIL
+  PUSH
+  IN_APP
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ProjectStatus {
+  COMPLETED
+  IN_PROGRESS
+  PLANNING
+}
+
+enum TechnologyCategory {
+  FRONTEND
+  BACKEND
+  MOBILE
+  DATABASE
+  INFRASTRUCTURE
+  AI_ML
+  OTHER
+}
+
+enum AuthProvider {
+  CREDENTIALS
+  GOOGLE
+  FIREBASE
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  MEMBER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  INVITED
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+  EVENT
+  APPOINTMENT
+  SYSTEM
+  ACTIVITY
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum PermissionAction {
+  CREATE
+  READ
+  UPDATE
+  DELETE
+  MANAGE
+}
+
+enum ActivityLogAction {
+  CREATED
+  UPDATED
+  DELETED
+  LOGIN
+  LOGOUT
+  INVITED
+  SUSPENDED
+  ACTIVATED
+  ROLE_CHANGED
+  STATUS_CHANGED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  SOCIAL_MEDIA
+  EMAIL
+  PHONE
+  EVENT
+  PARTNER
+  OTHER
+}
+
+enum ClientType {
+  INDIVIDUAL
+  COMPANY
+  NGO
+  SCHOOL
+  GOVERNMENT
+  STARTUP
+  OTHER
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+  PROSPECT
+  ARCHIVED
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+  INTERNAL_NOTE
+}
+
+model User {
+  id           String  @id @default(uuid()) @db.Uuid
+  name         String
+  email        String  @unique
+  passwordHash String?
+
+  avatar String?
+  role   UserRole   @default(MEMBER)
+  status UserStatus @default(ACTIVE)
+
+  provider      AuthProvider @default(CREDENTIALS)
+  firebaseUid   String?      @unique
+  emailVerified Boolean      @default(false)
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  sessions     Session[]
+  activityLogs ActivityLog[]
+
+  departmentId String?     @db.Uuid
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  teams TeamMember[]
+
+  mediaAssets MediaAsset[]
+
+  createdCalendarEvents  CalendarEvent[]    @relation("CalendarEventCreator")
+  assignedCalendarEvents CalendarEvent[]    @relation("CalendarEventAssignee")
+  calendarAttendees      CalendarAttendee[]
+  notifications          Notification[]
+
+  assignedLeads       Lead[]       @relation("LeadAssignee")
+  ownedClients        Client[]     @relation("ClientOwner")
+  assignedCrmMessages CrmMessage[] @relation("CrmMessageAssignee")
+
+  googleToken GoogleToken?
+
+  @@index([email])
+  @@index([firebaseUid])
+  @@index([role])
+  @@index([status])
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String
+  code        String           @unique
+  module      String
+  action      PermissionAction
+  description String?
+
+  rolePermissions RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([module])
+  @@index([action])
+}
+
+model RolePermission {
+  id           String   @id @default(uuid()) @db.Uuid
+  role         UserRole
+  permissionId String   @db.Uuid
+
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([role, permissionId])
+  @@index([role])
+  @@index([permissionId])
+}
+
+model ActivityLog {
+  id          String            @id @default(uuid()) @db.Uuid
+  action      ActivityLogAction
+  module      String
+  entityType  String
+  entityId    String?
+  description String?
+
+  userId String? @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  metadata Json?
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([module])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model Lead {
+  id String @id @default(uuid()) @db.Uuid
+
+  name     String
+  email    String?
+  phone    String?
+  company  String?
+  jobTitle String?
+
+  source   LeadSource   @default(WEBSITE)
+  status   LeadStatus   @default(NEW)
+  priority LeadPriority @default(NORMAL)
+
+  serviceInterest String?
+  budget          Float?
+  estimatedValue  Float?
+  probability     Int     @default(0)
+
+  message String?
+  notes   String?
+
+  followUpAt  DateTime?
+  convertedAt DateTime?
+  lostReason  String?
+
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  clientId String? @db.Uuid
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  messages CrmMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([priority])
+  @@index([source])
+  @@index([assignedToId])
+  @@index([clientId])
+  @@index([followUpAt])
+  @@index([createdAt])
+}
+
+model Client {
+  id String @id @default(uuid()) @db.Uuid
+
+  name   String
+  type   ClientType   @default(INDIVIDUAL)
+  status ClientStatus @default(PROSPECT)
+
+  email    String?
+  phone    String?
+  website  String?
+  industry String?
+
+  companyName String?
+  taxId       String?
+  address     String?
+  city        String?
+  country     String? @default("Uganda")
+
+  contactPersonName  String?
+  contactPersonEmail String?
+  contactPersonPhone String?
+  contactPersonRole  String?
+
+  notes String?
+
+  ownerId String? @db.Uuid
+  owner   User?   @relation("ClientOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  leads    Lead[]
+  messages CrmMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([type])
+  @@index([status])
+  @@index([ownerId])
+  @@index([createdAt])
+}
+
+model CrmMessage {
+  id String @id @default(uuid()) @db.Uuid
+
+  subject     String?
+  message     String   @db.Text
+  htmlMessage String?  @db.Text
+
+  status    MessageStatus    @default(UNREAD)
+  direction MessageDirection @default(INBOUND)
+
+  senderName  String?
+  senderEmail String?
+  senderPhone String?
+
+  leadId String? @db.Uuid
+  lead   Lead?   @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  clientId String? @db.Uuid
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("CrmMessageAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  attachments Attachment[]
+
+  repliedAt  DateTime?
+  archivedAt DateTime?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([direction]) 
+  @@index([leadId])
+  @@index([clientId])
+  @@index([assignedToId])
+  @@index([createdAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([leadId, createdAt(sort: Desc)])
+  @@index([clientId, createdAt(sort: Desc)])
+}
+
+model Attachment {
+  id        String   @id @default(uuid()) @db.Uuid
+  fileName  String   
+  fileType  String   
+  fileSize  Int      
+  url       String   
+  
+  messageId String   @db.Uuid
+  message   CrmMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([messageId])
+}
+
+model Department {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique
+  slug        String  @unique
+  description String?
+
+  color String?
+  icon  String?
+
+  users User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Team {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @unique
+  slug        String  @unique
+  description String?
+
+  color String?
+  icon  String?
+
+  members TeamMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TeamMember {
+  id String @id @default(uuid()) @db.Uuid
+
+  teamId String @db.Uuid
+  userId String @db.Uuid
+
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+}
+
+model Notification {
+  id       String               @id @default(cuid())
+  title    String
+  message  String
+  type     NotificationType     @default(INFO)
+  priority NotificationPriority @default(NORMAL)
+
+  read     Boolean @default(false)
+  archived Boolean @default(false)
+
+  actionUrl  String?
+  entityType String?
+  entityId   String?
+
+  userId String? @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([read])
+  @@index([type])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model CalendarCategory {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  color       String  @default("blue")
+  icon        String?
+
+  events CalendarEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CalendarEvent {
+  id          String  @id @default(cuid())
+  title       String
+  description String?
+
+  type       CalendarEventType   @default(EVENT)
+  status     CalendarEventStatus @default(SCHEDULED)
+  priority   CalendarPriority    @default(NORMAL)
+  visibility CalendarVisibility  @default(TEAM)
+
+  startTime DateTime
+  endTime   DateTime
+  isAllDay  Boolean  @default(false)
+  timezone  String   @default("Africa/Kampala")
+
+  location   String?
+  meetingUrl String?
+
+  color String   @default("blue")
+  tags  String[] @default([])
+
+  categoryId String?
+  category   CalendarCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  createdById String? @db.Uuid
+  createdBy   User?   @relation("CalendarEventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("CalendarEventAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  durationMinutes Int?
+  appointmentFee  Float?
+
+  // Appointment/client fields
+  clientName  String?
+  clientEmail String?
+  clientPhone String?
+  serviceType String?
+  source      String?
+  notes       String?
+  followUpAt  DateTime?
+
+  // Recurrence
+  recurrenceRule String?
+  recurrenceEnd  DateTime?
+
+  cancelledAt DateTime?
+  completedAt DateTime?
+
+  attendees CalendarAttendee[]
+  reminders CalendarReminder[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([priority])
+  @@index([startTime])
+  @@index([endTime])
+  @@index([categoryId])
+  @@index([createdById])
+  @@index([assignedToId])
+}
+
+model CalendarAttendee {
+  id      String  @id @default(cuid())
+  eventId String
+  userId  String? @db.Uuid
+
+  name  String?
+  email String
+
+  status CalendarAttendeeStatus @default(PENDING)
+
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId])
+  @@index([userId])
+  @@index([email])
+}
+
+model CalendarReminder {
+  id      String @id @default(cuid())
+  eventId String
+
+  method        CalendarReminderMethod @default(IN_APP)
+  minutesBefore Int                    @default(30)
+  isSent        Boolean                @default(false)
+  sentAt        DateTime?
+
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([eventId])
+  @@index([isSent])
+}
+
+model BlogAuthor {
+  id       String  @id @default(cuid())
+  name     String
+  avatar   String?
+  role     String?
+  bio      String?
+  website  String?
+  twitter  String?
+  linkedin String?
+  github   String?
+
+  posts BlogPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogCategory {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  posts BlogPostCategory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id            String  @id @default(cuid())
+  title         String
+  slug          String  @unique
+  excerpt       String
+  content       String
+  featuredImage String?
+
+  authorId String?
+  author   BlogAuthor? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  tags     String[] @default([])
+  readTime Int      @default(1)
+
+  isPublished   Boolean @default(false)
+  isFeatured    Boolean @default(false)
+  allowComments Boolean @default(true)
+
+  viewCount    Int @default(0)
+  likeCount    Int @default(0)
+  commentCount Int @default(0)
+
+  seoTitle        String?
+  metaDescription String?
+  metaKeywords    String[] @default([])
+  canonicalUrl    String?
+
+  status      BlogStatus @default(DRAFT)
+  scheduledAt DateTime?
+  publishedAt DateTime?
+
+  categories BlogPostCategory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([isPublished])
+  @@index([isFeatured])
+}
+
+model BlogPostCategory {
+  blogPostId String
+  categoryId String
+
+  blogPost BlogPost     @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  category BlogCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([blogPostId, categoryId])
+}
+
+model ProjectCategory {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  icon        String?
+
+  projects Project[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Technology {
+  id       String             @id @default(cuid())
+  name     String             @unique
+  category TechnologyCategory @default(OTHER)
+  icon     String?
+
+  projects ProjectTechnology[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id    String @id @default(cuid())
+  title String
+  slug  String @unique
+
+  status ProjectStatus @default(PLANNING)
+
+  categoryId String?
+  category   ProjectCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  description     String
+  fullDescription String
+  image           String?
+  gradient        String?
+
+  liveUrl      String?
+  githubUrl    String?
+  projectUrl   String?
+  caseStudyUrl String?
+  videoUrl     String?
+  serviceType  String?
+  industry     String?
+
+  timeline   String?
+  teamSize   String?
+  launchDate DateTime?
+
+  challenges  String[] @default([])
+  solutions   String[] @default([])
+  impact      String[] @default([])
+  objectives  String[] @default([])
+  keyFeatures String[] @default([])
+  tags        String[] @default([])
+  screenshots String[] @default([])
+  awards      String[] @default([])
+
+  stackExplanation Json?
+  metrics          Json?
+
+  featured Boolean @default(false)
+
+  technologies     ProjectTechnology[]
+  teamBreakdown    ProjectTeamMember[]
+  detailedTimeline ProjectTimeline[]
+  testimonials     ProjectTestimonial[]
+
+  relatedFrom RelatedProject[] @relation("ProjectRelatedFrom")
+  relatedTo   RelatedProject[] @relation("ProjectRelatedTo")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([featured])
+  @@index([categoryId])
+}
+
+model ProjectTechnology {
+  projectId    String
+  technologyId String
+
+  project    Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, technologyId])
+}
+
+model ProjectTeamMember {
+  id        String @id @default(cuid())
+  projectId String
+  role      String
+  count     Int    @default(1)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectTimeline {
+  id          String  @id @default(cuid())
+  projectId   String
+  phase       String
+  duration    String
+  description String?
+  order       Int     @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectTestimonial {
+  id        String @id @default(cuid())
+  projectId String
+
+  quote   String
+  author  String
+  role    String?
+  company String?
+  avatar  String?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model RelatedProject {
+  projectId        String
+  relatedProjectId String
+
+  project        Project @relation("ProjectRelatedFrom", fields: [projectId], references: [id], onDelete: Cascade)
+  relatedProject Project @relation("ProjectRelatedTo", fields: [relatedProjectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, relatedProjectId])
+}
+
+model Setting {
+  id    String @id @default(uuid()) @db.Uuid
+  key   String @unique
+  value Json
+  group String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+}
+
+model MediaAsset {
+  id String @id @default(uuid()) @db.Uuid
+
+  name     String
+  fileName String
+  url      String
+  path     String @unique
+
+  mimeType String
+  size     Int
+
+  bucket  String  @default("media")
+  folder  String?
+  altText String?
+  caption String?
+
+  uploadedById String? @db.Uuid
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([folder])
+  @@index([mimeType])
+  @@index([uploadedById])
+  @@index([createdAt])
+}
+
+model GoogleToken {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @unique @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  scope        String?
+
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}

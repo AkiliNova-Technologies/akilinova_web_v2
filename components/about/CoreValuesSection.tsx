@@ -60,7 +60,7 @@ export default function CoreValuesSection({
       icon: <Heart className="w-5 h-5 sm:w-6 sm:h-6" />,
       title: "Passion",
       description:
-        "We're driven by a deep passion for technology and its potential to transform Africa.",
+        "We&apos;re driven by a deep passion for technology and its potential to transform Africa.",
       color: "from-red-500 to-orange-500",
     },
   ],

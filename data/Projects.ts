@@ -2,6 +2,127 @@ import type { Project } from "../types/project";
 
 export const dummyProjects: Project[] = [
   {
+    id: "4",
+    title: "smart home IoT dashboard - Nexora Home",
+    status: "Completed",
+    category: "dashboard",
+    description:
+      "Premium smart home IoT dashboard for managing rooms, devices, automation, security, analytics, alerts, and energy optimization.",
+    fullDescription:
+      "Nexora Home is a polished smart home IoT dashboard demo built to showcase a complete connected-home control experience. It includes room-based device management, real-time-style device controls, automation rule building, security monitoring, energy insights, analytics, account settings, and alert preferences within a modern SaaS-style interface.",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Recharts",
+      "Framer Motion",
+      "Lucide React",
+    ],
+    image: "https://nexora-home.vercel.app/opengraph-image",
+    liveUrl: "https://nexora-home.vercel.app",
+    githubUrl: "https://github.com/AkiliNova-Technologies/nexora",
+    gradient: "from-[#0B0F14] via-[#111827] to-[#163860]",
+    timeline: "Portfolio demo project",
+    teamSize: "Solo frontend build",
+    launchDate: "2026-04-28",
+    challenges: [
+      "Designing a dashboard that feels like a real smart home product instead of a generic admin panel",
+      "Creating reusable components for metrics, tables, cards, and controls across multiple pages",
+      "Balancing rich visuals with responsiveness across dashboard pages",
+    ],
+    solutions: [
+      "Built a modular Next.js App Router structure with reusable dashboard components",
+      "Used shadcn/ui, Tailwind CSS, and Lucide icons for a consistent premium design system",
+      "Added Framer Motion, Recharts, and dynamic Open Graph metadata for portfolio-ready presentation",
+    ],
+    impact: [
+      "Created a complete product-style smart home dashboard experience",
+      "Demonstrates strong UI architecture, component reuse, and SaaS dashboard thinking",
+      "Showcases IoT-focused modules including rooms, devices, automation, analytics, security, energy, alerts, and settings",
+    ],
+    stackExplanation: {
+      frontend:
+        "Next.js with TypeScript, Tailwind CSS, shadcn/ui, Lucide React, and Framer Motion for a polished responsive SaaS-style interface.",
+      backend:
+        "Demo currently uses structured mock data, designed to later connect to IoT APIs, WebSockets, MQTT services, or device management backends.",
+      infrastructure:
+        "Designed for deployment on Vercel with dynamic metadata, Open Graph image generation, and portfolio-ready SEO previews.",
+    },
+    keyFeatures: [
+      "Smart home dashboard overview",
+      "Room-based device control",
+      "Device cards with type-aware controls",
+      "Automation rule builder UI",
+      "Analytics and energy usage charts",
+      "Security monitoring center",
+      "Alert preferences and user settings",
+      "SEO and Open Graph preview support",
+    ],
+    featured: true,
+    createdAt: "2026-04-28T00:00:00Z",
+    updatedAt: "2026-04-28T00:00:00Z",
+  },
+    {
+    id: "8",
+    title: "Event Management System - Eventra",
+    status: "Completed",
+    category: "web-app",
+    description:
+      "A premium event management SaaS demo for discovering events, selling tickets, managing attendees, and tracking organizer revenue.",
+    fullDescription:
+      "Eventra is a modern event management platform designed for both attendees and organizers. The demo includes event discovery, dynamic event detail pages, ticket selection, secure checkout UI, organizer dashboards, revenue tracking, attendee management, notifications, subscription-ready billing flows, and SEO-optimized sharing previews.",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Next SEO",
+    ],
+    image: "https://akili-eventra.vercel.app/opengraph-image",
+    liveUrl: "https://akili-eventra.vercel.app",
+    githubUrl: "https://github.com/akilinova/eventra",
+    gradient: "from-[#0d141d] via-[#1e1b4b] to-[#7C3AED]",
+    timeline: "Portfolio Demo",
+    teamSize: "Solo Developer",
+    launchDate: "2026-05-01",
+    challenges: [
+      "Designing a SaaS-grade interface that works for both attendees and organizers",
+      "Creating secure checkout flows without exposing pricing data in URLs",
+      "Making event pages SEO-friendly with rich social sharing previews",
+    ],
+    solutions: [
+      "Built a polished dark-themed UI with reusable components and responsive layouts",
+      "Moved ticket pricing logic away from editable query parameters",
+      "Added metadata, Open Graph images, favicon branding, and dynamic event previews",
+    ],
+    impact: [
+      "Showcases AkiliNova’s ability to build premium SaaS products",
+      "Demonstrates event discovery, ticketing, dashboards, billing, and SEO workflows",
+      "Positions the product as a strong foundation for a real event management platform",
+    ],
+    stackExplanation: {
+      frontend:
+        "Next.js and TypeScript power the app structure, routing, SEO metadata, and dynamic event pages.",
+      backend:
+        "The current version is a frontend-focused demo using structured mock data, ready to be connected to a real API.",
+      infrastructure:
+        "Designed for deployment on modern hosting platforms like Vercel with Open Graph support and optimized static assets.",
+    },
+    keyFeatures: [
+      "Event discovery and event detail pages",
+      "Ticket selection and checkout flow",
+      "Organizer dashboard",
+      "Revenue and attendee management",
+      "Dummy notifications and mobile navigation",
+      "Subscription-ready billing UI",
+      "SEO metadata and Open Graph previews",
+    ],
+    featured: true,
+    createdAt: "2026-04-29T00:00:00Z",
+    updatedAt: "2026-05-01T00:00:00Z",
+  },
+  {
     id: "1",
     title: "E-Commerce Platform - MarketHub",
     status: "Completed",
@@ -96,8 +217,8 @@ export const dummyProjects: Project[] = [
     fullDescription:
       "MediConnect transforms healthcare delivery by bridging the gap between patients and healthcare providers through secure, user-friendly telemedicine technology. This comprehensive mobile application enables video consultations with board-certified physicians, specialist referrals, electronic prescription management with pharmacy integration, health record storage and sharing, appointment scheduling with calendar sync, and insurance claim processing. Built with end-to-end encryption and HIPAA compliance at its core, the platform ensures patient privacy while delivering exceptional user experience. Features include AI-powered symptom checker, medication reminders with drug interaction warnings, lab result integration, vitals tracking (blood pressure, glucose, heart rate), and multi-language support for diverse patient populations. The provider portal offers patient management, medical charting, prescription writing, revenue tracking, and telemedicine analytics.",
     technologies: [
-      "React Native",
-      "TypeScript",
+      "Flutter",
+      "Dart",
       "Firebase",
       "Node.js",
       "Express",
@@ -149,7 +270,7 @@ export const dummyProjects: Project[] = [
     ],
     stackExplanation: {
       mobile:
-        "React Native enabled true cross-platform development with native performance and shared codebase between iOS and Android. TypeScript provides type safety crucial for healthcare applications. Firebase handles real-time notifications and authentication, while native modules provide access to device features like camera and biometrics.",
+        "Flutter enabled true cross-platform development with native performance and shared codebase between iOS and Android. Dart provides type safety crucial for healthcare applications. Firebase handles real-time notifications and authentication, while native modules provide access to device features like camera and biometrics.",
       backend:
         "Node.js with Express powers the RESTful API backend with microservices architecture for different healthcare modules (consultations, prescriptions, records). PostgreSQL stores structured medical data with ACID compliance. MongoDB handles unstructured data like consultation notes and medical images. Redis manages session state and caching.",
       communication:
@@ -178,240 +299,12 @@ export const dummyProjects: Project[] = [
     updatedAt: "2024-02-20T00:00:00Z",
   },
   {
-    id: "3",
-    title: "AI Chat Assistant",
-    status: "In Progress",
-    category: "ai-ml",
-    description:
-      "An AI-driven virtual assistant designed for automated customer engagement and support across multiple platforms.",
-    fullDescription:
-      "This conversational AI platform provides real-time customer engagement powered by natural language processing. It integrates with websites, WhatsApp, and Telegram to handle inquiries, schedule appointments, and escalate complex cases to human agents seamlessly.",
-    technologies: [
-      "Python",
-      "FastAPI",
-      "OpenAI API",
-      "PostgreSQL",
-      "React",
-      "Socket.io",
-    ],
-    image:
-      "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=1200&h=630&fit=crop",
-    liveUrl: "https://demo-akilinova-ai-agent.com",
-    githubUrl: "https://github.com/akilinova/ai-assistant",
-    gradient: "from-[#1A1832] to-[#2D2B55]",
-    timeline: "5 months",
-    teamSize: "5 developers + 1 AI researcher",
-    launchDate: "2025-04-10",
-    challenges: [
-      "Maintaining contextual understanding across long conversations",
-      "Integrating NLP models into a scalable backend",
-      "Ensuring privacy for chat data across clients",
-    ],
-    solutions: [
-      "Used transformer-based memory chains for context retention",
-      "Implemented modular NLP service with FastAPI and Redis caching",
-      "Encrypted all chat logs with per-user keys",
-    ],
-    impact: [
-      "Reduced support workload by 65%",
-      "Improved response times from 3 minutes to 5 seconds",
-      "Increased lead conversion rates by 40%",
-    ],
-    stackExplanation: {
-      ai: "OpenAI API powers the NLP and conversation flow, fine-tuned for each client's domain.",
-      backend:
-        "FastAPI with PostgreSQL for fast and scalable chat handling; Socket.io ensures real-time interactions.",
-      frontend:
-        "React-based dashboard for managing interactions, metrics, and logs.",
-    },
-    keyFeatures: [
-      "Multi-platform chat integration",
-      "Customizable conversational workflows",
-      "Analytics and sentiment tracking",
-      "Self-learning knowledge base",
-      "Webhook support for external systems",
-    ],
-    featured: true,
-    createdAt: "2024-12-05T00:00:00Z",
-    updatedAt: "2025-04-10T00:00:00Z",
-  },
-  {
-    id: "4",
-    title: "smart home IoT dashboard - Nexora Home",
-    status: "Completed",
-    category: "dashboard",
-    description:
-      "Premium smart home IoT dashboard for managing rooms, devices, automation, security, analytics, alerts, and energy optimization.",
-    fullDescription:
-      "Nexora Home is a polished smart home IoT dashboard demo built to showcase a complete connected-home control experience. It includes room-based device management, real-time-style device controls, automation rule building, security monitoring, energy insights, analytics, account settings, and alert preferences within a modern SaaS-style interface.",
-    technologies: [
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-      "shadcn/ui",
-      "Recharts",
-      "Framer Motion",
-      "Lucide React",
-    ],
-    image: "https://nexora-home.vercel.app/opengraph-image",
-    liveUrl: "https://nexora-home.vercel.app",
-    githubUrl: "https://github.com/AkiliNova-Technologies/nexora",
-    gradient: "from-[#0B0F14] via-[#111827] to-[#163860]",
-    timeline: "Portfolio demo project",
-    teamSize: "Solo frontend build",
-    launchDate: "2026-04-28",
-    challenges: [
-      "Designing a dashboard that feels like a real smart home product instead of a generic admin panel",
-      "Creating reusable components for metrics, tables, cards, and controls across multiple pages",
-      "Balancing rich visuals with responsiveness across dashboard pages",
-    ],
-    solutions: [
-      "Built a modular Next.js App Router structure with reusable dashboard components",
-      "Used shadcn/ui, Tailwind CSS, and Lucide icons for a consistent premium design system",
-      "Added Framer Motion, Recharts, and dynamic Open Graph metadata for portfolio-ready presentation",
-    ],
-    impact: [
-      "Created a complete product-style smart home dashboard experience",
-      "Demonstrates strong UI architecture, component reuse, and SaaS dashboard thinking",
-      "Showcases IoT-focused modules including rooms, devices, automation, analytics, security, energy, alerts, and settings",
-    ],
-    stackExplanation: {
-      frontend:
-        "Next.js with TypeScript, Tailwind CSS, shadcn/ui, Lucide React, and Framer Motion for a polished responsive SaaS-style interface.",
-      backend:
-        "Demo currently uses structured mock data, designed to later connect to IoT APIs, WebSockets, MQTT services, or device management backends.",
-      infrastructure:
-        "Designed for deployment on Vercel with dynamic metadata, Open Graph image generation, and portfolio-ready SEO previews.",
-    },
-    keyFeatures: [
-      "Smart home dashboard overview",
-      "Room-based device control",
-      "Device cards with type-aware controls",
-      "Automation rule builder UI",
-      "Analytics and energy usage charts",
-      "Security monitoring center",
-      "Alert preferences and user settings",
-      "SEO and Open Graph preview support",
-    ],
-    featured: true,
-    createdAt: "2026-04-28T00:00:00Z",
-    updatedAt: "2026-04-28T00:00:00Z",
-  },
-  {
-    id: "5",
-    title: "Fintech Payment Gateway",
-    status: "Completed",
-    category: "web-app",
-    description:
-      "A secure fintech API for online businesses to process multi-currency transactions and payouts.",
-    fullDescription:
-      "This fintech solution allows businesses to handle payments in multiple currencies through a robust, PCI DSS-compliant gateway. It supports instant settlements, API-based integration, and real-time fraud detection.",
-    technologies: ["NestJS", "TypeScript", "PostgreSQL", "Kafka", "AWS"],
-    image:
-      "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&h=630&fit=crop",
-    liveUrl: "https://demo-pay.akilinova.com",
-    githubUrl: "https://github.com/akilinova/fintech-gateway",
-    gradient: "from-[#11223B] to-[#0C1727]",
-    timeline: "9 months",
-    teamSize: "7 developers",
-    launchDate: "2024-09-05",
-    challenges: [
-      "Ensuring transaction reliability under heavy load",
-      "Integrating AML/KYC verification",
-      "Building cross-border payment compliance systems",
-    ],
-    solutions: [
-      "Implemented Kafka-based event-driven transactions",
-      "Integrated AML APIs for background checks",
-      "Deployed fraud detection via machine learning models",
-    ],
-    impact: [
-      "Processed over $10M in transactions in first 3 months",
-      "Reduced fraudulent activities by 92%",
-      "Enabled seamless payments across 5 countries",
-    ],
-    stackExplanation: {
-      backend:
-        "NestJS provided structure and scalability; PostgreSQL ensured reliable transactional integrity.",
-      infrastructure:
-        "Kafka managed high-volume event streaming for payments; AWS hosted secure environments.",
-    },
-    keyFeatures: [
-      "Real-time transaction monitoring",
-      "Multi-currency support",
-      "Automated fraud detection",
-      "Instant payouts",
-      "Developer-friendly API",
-    ],
-    featured: true,
-    createdAt: "2023-10-05T00:00:00Z",
-    updatedAt: "2024-09-05T00:00:00Z",
-  },
-  {
-    id: "6",
-    title: "EdTech Learning Platform",
-    status: "Completed",
-    category: "web-app",
-    description:
-      "Interactive online learning system supporting live classes, AI grading, and student analytics.",
-    fullDescription:
-      "Developed a scalable e-learning platform offering personalized learning experiences. It supports real-time classroom sessions, content management for instructors, and analytics dashboards for performance insights.",
-    technologies: [
-      "Next.js",
-      "Node.js",
-      "Prisma",
-      "PostgreSQL",
-      "Socket.io",
-      "AWS S3",
-    ],
-    image:
-      "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=1200&h=630&fit=crop",
-    liveUrl: "https://learn.akilinova.com",
-    githubUrl: "https://github.com/akilinova/edtech-platform",
-    gradient: "from-[#102539] to-[#1B3B57]",
-    timeline: "10 months",
-    teamSize: "6 developers + 3 educators",
-    launchDate: "2024-05-12",
-    challenges: [
-      "Handling high concurrent live sessions",
-      "Building scalable content delivery architecture",
-      "AI-based grading accuracy",
-    ],
-    solutions: [
-      "Used WebRTC with Socket.io for low-latency live classes",
-      "Implemented AI-assisted grading models using NLP",
-      "Deployed content CDN using AWS CloudFront",
-    ],
-    impact: [
-      "Enabled 100+ institutions to go digital",
-      "Reduced grading time by 75%",
-      "Improved student retention by 40%",
-    ],
-    stackExplanation: {
-      frontend: "Next.js with SSR improved performance and SEO for courses.",
-      backend:
-        "Node.js and Prisma offered scalable APIs for content and user data.",
-      infrastructure:
-        "AWS S3 and CloudFront for reliable content delivery worldwide.",
-    },
-    keyFeatures: [
-      "Live classes and recordings",
-      "AI-powered grading system",
-      "Gamified learning modules",
-      "Instructor dashboards",
-      "Multi-language interface",
-    ],
-    featured: false,
-    createdAt: "2023-08-22T00:00:00Z",
-    updatedAt: "2024-05-12T00:00:00Z",
-  },
-  {
     id: "7",
     title: "Real Estate Management System",
     status: "Completed",
     category: "web-app",
     description:
-      "Property management system automating tenant, maintenance, and billing operations.",
+      "Property management system automating tenant, maintenance, and billing operations for real estate companies with a 360° operational view.",
     fullDescription:
       "Developed an integrated platform for real estate companies to manage tenants, leases, maintenance, and payments. The platform provides a 360° view of operations with automated notifications and reporting.",
     technologies: ["React", "NestJS", "MongoDB", "Stripe", "AWS", "Docker"],
@@ -456,200 +349,6 @@ export const dummyProjects: Project[] = [
     featured: false,
     createdAt: "2023-10-20T00:00:00Z",
     updatedAt: "2024-08-01T00:00:00Z",
-  },
-  {
-    id: "8",
-    title: "Event Management System - Eventra",
-    status: "Completed",
-    category: "web-app",
-    description:
-      "A premium event management SaaS demo for discovering events, selling tickets, managing attendees, and tracking organizer revenue.",
-    fullDescription:
-      "Eventra is a modern event management platform designed for both attendees and organizers. The demo includes event discovery, dynamic event detail pages, ticket selection, secure checkout UI, organizer dashboards, revenue tracking, attendee management, notifications, subscription-ready billing flows, and SEO-optimized sharing previews.",
-    technologies: [
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-      "shadcn/ui",
-      "Next SEO",
-    ],
-    image: "https://akili-eventra.vercel.app/opengraph-image",
-    liveUrl: "https://akili-eventra.vercel.app",
-    githubUrl: "https://github.com/akilinova/eventra",
-    gradient: "from-[#0d141d] via-[#1e1b4b] to-[#7C3AED]",
-    timeline: "Portfolio Demo",
-    teamSize: "Solo Developer",
-    launchDate: "2026-05-01",
-    challenges: [
-      "Designing a SaaS-grade interface that works for both attendees and organizers",
-      "Creating secure checkout flows without exposing pricing data in URLs",
-      "Making event pages SEO-friendly with rich social sharing previews",
-    ],
-    solutions: [
-      "Built a polished dark-themed UI with reusable components and responsive layouts",
-      "Moved ticket pricing logic away from editable query parameters",
-      "Added metadata, Open Graph images, favicon branding, and dynamic event previews",
-    ],
-    impact: [
-      "Showcases AkiliNova’s ability to build premium SaaS products",
-      "Demonstrates event discovery, ticketing, dashboards, billing, and SEO workflows",
-      "Positions the product as a strong foundation for a real event management platform",
-    ],
-    stackExplanation: {
-      frontend:
-        "Next.js and TypeScript power the app structure, routing, SEO metadata, and dynamic event pages.",
-      backend:
-        "The current version is a frontend-focused demo using structured mock data, ready to be connected to a real API.",
-      infrastructure:
-        "Designed for deployment on modern hosting platforms like Vercel with Open Graph support and optimized static assets.",
-    },
-    keyFeatures: [
-      "Event discovery and event detail pages",
-      "Ticket selection and checkout flow",
-      "Organizer dashboard",
-      "Revenue and attendee management",
-      "Dummy notifications and mobile navigation",
-      "Subscription-ready billing UI",
-      "SEO metadata and Open Graph previews",
-    ],
-    featured: true,
-    createdAt: "2026-04-29T00:00:00Z",
-    updatedAt: "2026-05-01T00:00:00Z",
-  },
-  {
-    id: "9",
-    title: "AI-Powered Analytics Dashboard",
-    status: "Completed",
-    category: "dashboard",
-    description:
-      "Business intelligence dashboard leveraging AI to uncover actionable insights from company data.",
-    fullDescription:
-      "Built an advanced analytics platform capable of ingesting data from multiple sources, performing predictive analysis, and visualizing trends. Integrates AI models for anomaly detection and automated report generation.",
-    technologies: ["React", "Python", "TensorFlow", "FastAPI", "PostgreSQL"],
-    image:
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=630&fit=crop",
-    liveUrl: "https://analytics.akilinova.com",
-    githubUrl: "https://github.com/akilinova/ai-analytics-dashboard",
-    gradient: "from-[#0E1E30] to-[#1A3553]",
-    timeline: "9 months",
-    teamSize: "6 developers + 2 data scientists",
-    launchDate: "2024-11-11",
-    challenges: [
-      "Aggregating data from multiple sources securely",
-      "Building predictive models for business forecasting",
-      "Ensuring dashboard scalability with large datasets",
-    ],
-    solutions: [
-      "Implemented ETL pipeline for real-time data ingestion",
-      "Developed TensorFlow models for predictive analytics",
-      "Optimized PostgreSQL queries with partitioning",
-    ],
-    impact: [
-      "Reduced analytics reporting time by 90%",
-      "Increased business forecast accuracy by 82%",
-      "Enabled executives to make data-driven decisions faster",
-    ],
-    stackExplanation: {
-      ai: "TensorFlow for deep learning models and FastAPI for serving predictions.",
-      backend:
-        "Python-based microservices structure for modular analytics handling.",
-      frontend:
-        "React with D3.js for dynamic visualization of complex datasets.",
-    },
-    keyFeatures: [
-      "Predictive analytics",
-      "Custom data visualizations",
-      "Automated reports",
-      "Real-time KPI tracking",
-      "Anomaly detection engine",
-    ],
-    featured: true,
-    createdAt: "2024-02-10T00:00:00Z",
-    updatedAt: "2024-11-11T00:00:00Z",
-  },
-  {
-    id: "10",
-    title: "Supply Chain Management System - LogisticsPro",
-    status: "Completed",
-    category: "web-app",
-    description:
-      "End-to-end supply chain management platform for tracking shipments, managing warehouses, optimizing routes, and providing real-time visibility across the entire logistics network.",
-    fullDescription:
-      "LogisticsPro revolutionizes supply chain operations by providing comprehensive visibility and control across the entire logistics network. This enterprise platform manages everything from procurement and warehousing to transportation and last-mile delivery. Features include real-time shipment tracking with GPS integration, intelligent route optimization using machine learning, warehouse management with barcode/RFID scanning, supplier relationship management, demand forecasting, and automated reordering. The system integrates with major carriers (DHL, FedEx, UPS) for live tracking updates and supports multi-modal transportation (air, sea, road, rail). Advanced analytics provide insights into delivery performance, cost optimization, and supply chain bottlenecks. Mobile apps for drivers enable proof of delivery, route navigation, and real-time communication with dispatch.",
-    technologies: [
-      "React",
-      "TypeScript",
-      "Node.js",
-      "Python",
-      "PostgreSQL",
-      "MongoDB",
-      "Redis",
-      "RabbitMQ",
-      "Elasticsearch",
-      "Google Maps API",
-      "AWS",
-      "Docker",
-      "Kubernetes",
-    ],
-    image:
-      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1200&h=630&fit=crop",
-    liveUrl: "https://logistics.akilinova.com",
-    githubUrl: "https://github.com/akilinova/logistics-pro",
-    gradient: "from-[#0F2233] to-[#1A3A52]",
-    timeline: "10 months",
-    teamSize: "9 developers + 2 logistics consultants + 1 data scientist",
-    launchDate: "2024-10-15",
-    challenges: [
-      "Real-time tracking of 10,000+ shipments simultaneously across multiple continents",
-      "Optimizing delivery routes considering traffic, weather, and vehicle capacity constraints",
-      "Integrating with 50+ different carrier APIs with varying data formats and reliability",
-      "Managing complex warehouse operations with multiple locations and inventory types",
-      "Providing accurate ETAs accounting for numerous variables and unexpected delays",
-      "Handling high-volume data processing for analytics without impacting operational performance",
-    ],
-    solutions: [
-      "Implemented event-driven architecture using RabbitMQ for real-time shipment updates",
-      "Developed custom ML algorithm for route optimization reducing delivery time by 25%",
-      "Built unified API layer abstracting carrier-specific implementations with fallback mechanisms",
-      "Created warehouse digital twin for simulation and optimization of storage layouts",
-      "Deployed distributed caching strategy with Redis for frequently accessed tracking data",
-      "Used time-series database for historical analytics with separate read replicas",
-    ],
-    impact: [
-      "Reduced delivery times by 30% through intelligent route optimization",
-      "Decreased operational costs by 35% through improved resource utilization",
-      "Improved on-time delivery rate from 82% to 96%",
-      "Reduced warehouse picking errors by 85% with barcode scanning",
-      "Saved 500+ hours monthly in manual tracking and reporting",
-      "Processed 1M+ shipments in first year with 99.9% tracking accuracy",
-      "Improved customer satisfaction scores from 3.2 to 4.6 out of 5",
-    ],
-    stackExplanation: {
-      frontend:
-        "React with TypeScript provides type-safe, component-based UI for complex logistics dashboards. Real-time updates via WebSockets keep tracking information current without polling.",
-      backend:
-        "Node.js handles real-time operations and API integrations. Python services power route optimization algorithms and demand forecasting ML models. Microservices architecture allows independent scaling of different logistics functions.",
-      data: "PostgreSQL stores structured operational data with proper ACID compliance. MongoDB handles semi-structured shipment documents and carrier responses. Elasticsearch powers advanced search across millions of shipment records.",
-      infrastructure:
-        "Kubernetes orchestrates containerized services with auto-scaling based on shipment volume. RabbitMQ manages message queuing for asynchronous processing. AWS provides global infrastructure with edge locations for low-latency tracking.",
-    },
-    keyFeatures: [
-      "Real-time GPS shipment tracking with map visualization",
-      "AI-powered route optimization and delivery scheduling",
-      "Warehouse management with inventory tracking and cycle counting",
-      "Multi-carrier integration with unified tracking interface",
-      "Proof of delivery with digital signatures and photo capture",
-      "Demand forecasting and automated reorder recommendations",
-      "Custom reporting and analytics dashboards",
-      "Mobile driver app with navigation and task management",
-      "Barcode and RFID scanning for warehouse operations",
-      "Supplier performance tracking and scorecards",
-      "Load planning and vehicle capacity optimization",
-      "Customer portal with self-service tracking and notifications",
-    ],
-    featured: true,
-    createdAt: "2023-12-20T00:00:00Z",
-    updatedAt: "2024-10-15T00:00:00Z",
   },
   {
     id: "11",

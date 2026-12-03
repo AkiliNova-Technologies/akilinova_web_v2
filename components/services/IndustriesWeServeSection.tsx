@@ -16,29 +16,31 @@ import {
   Stethoscope, // For Healthcare sub-icons
   Calendar, // For Healthcare sub-icons
   Package, // For E-commerce sub-icons
-  ShoppingCart, // For E-commerce sub-icons
-  Warehouse, // For E-commerce sub-icons
+
   BookOpen, // For Education sub-icons
   Users, // For Education sub-icons
   MonitorPlay, // For Education sub-icons
-  Leaf, // For Agriculture sub-icons
+  
   Warehouse as Farm, // For Agriculture sub-icons
   BarChart3, // For Agriculture sub-icons
   Wifi, // For Agriculture sub-icons (IoT)
   MapPin, // For Logistics sub-icons
-  Navigation, // For Logistics sub-icons
+  
   PackageCheck, // For Logistics sub-icons
   Route, // For Logistics sub-icons
-  Key, // For Real Estate sub-icons
+  
   Camera, // For Real Estate sub-icons
   CalendarDays, // For Real Estate sub-icons
   Settings, // For Manufacturing sub-icons
   ClipboardCheck, // For Manufacturing sub-icons
   Gauge, // For Manufacturing sub-icons
-  Layers, // For Manufacturing sub-icons
-  VideoIcon,
-  StoreIcon,
-  GlobeIcon,
+  Layers,
+  Video,
+  Store,
+  Globe,
+  Cloud, // For Manufacturing sub-icons
+  
+
 } from "lucide-react";
 
 interface Industry {
@@ -260,11 +262,6 @@ function getIndustryServices(industry: string): string[] {
   );
 }
 
-const Video = require("lucide-react").Video;
-const Store = require("lucide-react").Store;
-const Globe = require("lucide-react").Globe;
-const Cloud = require("lucide-react").Cloud;
-
 // Helper function to get service icons
 function getServiceIcon(service: string, index: number): React.ReactNode {
   const iconMap: { [key: string]: React.ReactNode } = {
@@ -276,7 +273,7 @@ function getServiceIcon(service: string, index: number): React.ReactNode {
 
     // Healthcare
     "EHR Systems": <ClipboardCheck className="w-3 h-3 flex-shrink-0" />,
-    Telemedicine: <Video className="w-3 h-3 flex-shrink-0" />,
+    "Telemedicine": <Video className="w-3 h-3 flex-shrink-0" />,
     "Appointment Booking": <Calendar className="w-3 h-3 flex-shrink-0" />,
     "Medical Records": <Stethoscope className="w-3 h-3 flex-shrink-0" />,
 

@@ -86,7 +86,7 @@ export default function BlogCard({ blog, index }: BlogCardProps) {
           </div>
         )}
 
-        {/* Featured Badge - Only show on larger screens if it's featured */}
+        {/* Featured Badge - Only show on larger screens if it&apos;s featured */}
         {blog.isFeatured && (
           <div className="absolute top-2 left-2 sm:top-4 sm:left-4 animate-fade-in">
             <span className="
@@ -153,33 +153,7 @@ export default function BlogCard({ blog, index }: BlogCardProps) {
           {blog.excerpt}
         </p>
 
-        {/* Author and Read Time - Compact on mobile */}
-        <div className="flex items-center gap-3 text-gray-500 text-xs sm:text-sm mb-3 sm:mb-4">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="flex items-center gap-1">
-              <User className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="truncate max-w-[80px] sm:max-w-none">{blog.author.name.split(' ')[0]}</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-1">
-              <Clock className="h-4 w-4" />
-              <span>{blog.readTime} min</span>
-            </div>
-          </div>
-          
-          {/* Mobile Read Time */}
-          <div className="sm:hidden flex items-center gap-1 ml-auto">
-            <BookOpen className="h-3 w-3" />
-            <span>{blog.readTime}m</span>
-          </div>
-        </div>
-
-        {/* Desktop Date - Hidden on mobile (shown in image badge) */}
-        <div className="hidden sm:flex items-center justify-between text-gray-500 text-sm mb-3">
-          <div className="flex items-center gap-1">
-            <Calendar className="h-4 w-4" />
-            <span>{formatDate(blog.publishedAt)}</span>
-          </div>
-        </div>
+        
 
         {/* Stats and Action */}
         <div className="flex items-center justify-between mt-auto pt-3 sm:pt-4 border-t border-gray-100">
@@ -192,20 +166,13 @@ export default function BlogCard({ blog, index }: BlogCardProps) {
             </div>
             
             {/* Desktop: Show all stats */}
-            <div className="hidden sm:flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Eye className="h-4 w-4" />
-                <span>{blog.viewCount}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Heart className="h-4 w-4" />
-                <span>{blog.likeCount}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <MessageCircle className="h-4 w-4" />
-                <span>{blog.commentCount}</span>
-              </div>
-            </div>
+            {/* Desktop Date - Hidden on mobile (shown in image badge) */}
+        <div className="hidden sm:flex items-center justify-between text-gray-500 text-sm mb-3">
+          <div className="flex items-center gap-1">
+            <Calendar className="h-4 w-4" />
+            <span>{formatDate(blog.publishedAt)}</span>
+          </div>
+        </div>
           </div>
 
           {/* Read More Button - Responsive size */}
@@ -213,7 +180,7 @@ export default function BlogCard({ blog, index }: BlogCardProps) {
             href={`/blog/${blog.slug}`}
             className="
               bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] text-white 
-              px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-semibold text-xs sm:text-sm 
+              px-3 py-1.5 sm:px-4 sm:py-2 rounded-sm font-semibold text-xs sm:text-sm 
               transition-all duration-300 flex items-center gap-1 sm:gap-2 
               hover:shadow-lg hover:shadow-orange-500/25
               active:scale-95

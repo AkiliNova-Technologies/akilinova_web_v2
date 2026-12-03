@@ -41,7 +41,7 @@ export default function MissionVisionSection({
             </span>
           </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto px-2 sm:px-0">
-            Guided by a clear mission and an ambitious vision for Africa's digital future.
+            Guided by a clear mission and an ambitious vision for Africa&apos;s digital future.
           </p>
         </div>
 

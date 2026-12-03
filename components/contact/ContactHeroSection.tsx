@@ -18,9 +18,9 @@ interface ContactHeroProps {
 }
 
 export default function ContactHeroSection({
-  title = "Let's Start",
+  title = "Let&apos;s Start",
   subtitle = "Get In Touch",
-  description = "Ready to transform your business with cutting-edge technology? Reach out to discuss your project and let's build something amazing together.",
+  description = "Ready to transform your business with cutting-edge technology? Reach out to discuss your project and let&apos;s build something amazing together.",
 }: ContactHeroProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isInView, setIsInView] = useState(false);

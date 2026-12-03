@@ -1,12 +1,18 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useCallback, useMemo, Fragment, useEffect } from "react";
 
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -14,10 +20,21 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import { ChevronLeft, ChevronRight, Plus, Calendar, Clock, Grid3x3, List, Search, Filter, X } from "lucide-react"
-import { cn } from "@/lib/utils"
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Calendar,
+  Clock,
+  Grid3x3,
+  List,
+  Search,
+  Filter,
+  X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,41 +42,51 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import Button from "./ui/button"
+} from "@/components/ui/dropdown-menu";
+import Button from "./ui/button";
 
 export interface Event {
-  id: string
-  title: string
-  description?: string
-  startTime: Date
-  endTime: Date
-  color: string
-  category?: string
-  attendees?: string[]
-  tags?: string[]
+  id: string;
+  title: string;
+  description?: string;
+  startTime: Date;
+  endTime: Date;
+  color: string;
+  category?: string;
+  attendees?: string[];
+  tags?: string[];
 }
 
 export interface EventManagerProps {
-  events?: Event[]
-  onEventCreate?: (event: Omit<Event, "id">) => void
-  onEventUpdate?: (id: string, event: Partial<Event>) => void
-  onEventDelete?: (id: string) => void
-  categories?: string[]
-  colors?: { name: string; value: string; bg: string; text: string }[]
-  defaultView?: "month" | "week" | "day" | "list"
-  className?: string
-  availableTags?: string[]
+  events?: Event[];
+  onEventCreate?: (event: Omit<Event, "id">) => void;
+  onEventUpdate?: (id: string, event: Partial<Event>) => void;
+  onEventDelete?: (id: string) => void;
+  categories?: string[];
+  colors?: { name: string; value: string; bg: string; text: string }[];
+  defaultView?: "month" | "week" | "day" | "list";
+  className?: string;
+  availableTags?: string[];
 }
 
 const defaultColors = [
   { name: "Blue", value: "blue", bg: "bg-blue-500", text: "text-blue-700" },
   { name: "Green", value: "green", bg: "bg-green-500", text: "text-green-700" },
-  { name: "Purple", value: "purple", bg: "bg-purple-500", text: "text-purple-700" },
-  { name: "Orange", value: "orange", bg: "bg-orange-500", text: "text-orange-700" },
+  {
+    name: "Purple",
+    value: "purple",
+    bg: "bg-purple-500",
+    text: "text-purple-700",
+  },
+  {
+    name: "Orange",
+    value: "orange",
+    bg: "bg-orange-500",
+    text: "text-orange-700",
+  },
   { name: "Pink", value: "pink", bg: "bg-pink-500", text: "text-pink-700" },
   { name: "Red", value: "red", bg: "bg-red-500", text: "text-red-700" },
-]
+];
 
 export function EventManager({
   events: initialEvents = [],
@@ -72,71 +99,87 @@ export function EventManager({
   className,
   availableTags = ["Important", "Urgent", "Work", "Personal", "Team", "Client"],
 }: EventManagerProps) {
-  const [events, setEvents] = useState<Event[]>(initialEvents)
-  const [currentDate, setCurrentDate] = useState(new Date())
-  const [view, setView] = useState<"month" | "week" | "day" | "list">(defaultView)
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [isCreating, setIsCreating] = useState(false)
-  const [draggedEvent, setDraggedEvent] = useState<Event | null>(null)
+  const [events, setEvents] = useState<Event[]>(initialEvents);
+
+  useEffect(() => {
+    setEvents(initialEvents);
+  }, [initialEvents]);
+
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [view, setView] = useState<"month" | "week" | "day" | "list">(
+    defaultView,
+  );
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [draggedEvent, setDraggedEvent] = useState<Event | null>(null);
   const [newEvent, setNewEvent] = useState<Partial<Event>>({
     title: "",
     description: "",
     color: colors[0].value,
     category: categories[0],
     tags: [],
-  })
+  });
 
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedColors, setSelectedColors] = useState<string[]>([])
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const filteredEvents = useMemo(() => {
     return events.filter((event) => {
       // Search filter
       if (searchQuery) {
-        const query = searchQuery.toLowerCase()
+        const query = searchQuery.toLowerCase();
         const matchesSearch =
           event.title.toLowerCase().includes(query) ||
           event.description?.toLowerCase().includes(query) ||
           event.category?.toLowerCase().includes(query) ||
-          event.tags?.some((tag) => tag.toLowerCase().includes(query))
+          event.tags?.some((tag) => tag.toLowerCase().includes(query));
 
-        if (!matchesSearch) return false
+        if (!matchesSearch) return false;
       }
 
       // Color filter
       if (selectedColors.length > 0 && !selectedColors.includes(event.color)) {
-        return false
+        return false;
       }
 
       // Tag filter
       if (selectedTags.length > 0) {
-        const hasMatchingTag = event.tags?.some((tag) => selectedTags.includes(tag))
-        if (!hasMatchingTag) return false
+        const hasMatchingTag = event.tags?.some((tag) =>
+          selectedTags.includes(tag),
+        );
+        if (!hasMatchingTag) return false;
       }
 
       // Category filter
-      if (selectedCategories.length > 0 && event.category && !selectedCategories.includes(event.category)) {
-        return false
+      if (
+        selectedCategories.length > 0 &&
+        event.category &&
+        !selectedCategories.includes(event.category)
+      ) {
+        return false;
       }
 
-      return true
-    })
-  }, [events, searchQuery, selectedColors, selectedTags, selectedCategories])
+      return true;
+    });
+  }, [events, searchQuery, selectedColors, selectedTags, selectedCategories]);
 
-  const hasActiveFilters = selectedColors.length > 0 || selectedTags.length > 0 || selectedCategories.length > 0
+  const hasActiveFilters =
+    selectedColors.length > 0 ||
+    selectedTags.length > 0 ||
+    selectedCategories.length > 0;
 
   const clearFilters = () => {
-    setSelectedColors([])
-    setSelectedTags([])
-    setSelectedCategories([])
-    setSearchQuery("")
-  }
+    setSelectedColors([]);
+    setSelectedTags([]);
+    setSelectedCategories([]);
+    setSearchQuery("");
+  };
 
   const handleCreateEvent = useCallback(() => {
-    if (!newEvent.title || !newEvent.startTime || !newEvent.endTime) return
+    if (!newEvent.title || !newEvent.startTime || !newEvent.endTime) return;
 
     const event: Event = {
       id: Math.random().toString(36).substr(2, 9),
@@ -148,114 +191,172 @@ export function EventManager({
       category: newEvent.category,
       attendees: newEvent.attendees,
       tags: newEvent.tags || [],
-    }
+    };
 
-    setEvents((prev) => [...prev, event])
-    onEventCreate?.(event)
-    setIsDialogOpen(false)
-    setIsCreating(false)
+    setEvents((prev) => [...prev, event]);
+    onEventCreate?.(event);
+    setIsDialogOpen(false);
+    setIsCreating(false);
     setNewEvent({
       title: "",
       description: "",
       color: colors[0].value,
       category: categories[0],
       tags: [],
-    })
-  }, [newEvent, colors, categories, onEventCreate])
+    });
+  }, [newEvent, colors, categories, onEventCreate]);
 
   const handleUpdateEvent = useCallback(() => {
-    if (!selectedEvent) return
+    if (!selectedEvent) return;
 
-    setEvents((prev) => prev.map((e) => (e.id === selectedEvent.id ? selectedEvent : e)))
-    onEventUpdate?.(selectedEvent.id, selectedEvent)
-    setIsDialogOpen(false)
-    setSelectedEvent(null)
-  }, [selectedEvent, onEventUpdate])
+    setEvents((prev) =>
+      prev.map((e) => (e.id === selectedEvent.id ? selectedEvent : e)),
+    );
+    onEventUpdate?.(selectedEvent.id, selectedEvent);
+    setIsDialogOpen(false);
+    setSelectedEvent(null);
+  }, [selectedEvent, onEventUpdate]);
 
   const handleDeleteEvent = useCallback(
     (id: string) => {
-      setEvents((prev) => prev.filter((e) => e.id !== id))
-      onEventDelete?.(id)
-      setIsDialogOpen(false)
-      setSelectedEvent(null)
+      setEvents((prev) => prev.filter((e) => e.id !== id));
+      onEventDelete?.(id);
+      setIsDialogOpen(false);
+      setSelectedEvent(null);
     },
     [onEventDelete],
-  )
+  );
 
   const handleDragStart = useCallback((event: Event) => {
-    setDraggedEvent(event)
-  }, [])
+    setDraggedEvent(event);
+  }, []);
 
   const handleDragEnd = useCallback(() => {
-    setDraggedEvent(null)
-  }, [])
+    setDraggedEvent(null);
+  }, []);
 
   const handleDrop = useCallback(
     (date: Date, hour?: number) => {
-      if (!draggedEvent) return
+      if (!draggedEvent) return;
 
-      const duration = draggedEvent.endTime.getTime() - draggedEvent.startTime.getTime()
-      const newStartTime = new Date(date)
+      const duration =
+        draggedEvent.endTime.getTime() - draggedEvent.startTime.getTime();
+      const newStartTime = new Date(date);
       if (hour !== undefined) {
-        newStartTime.setHours(hour, 0, 0, 0)
+        newStartTime.setHours(hour, 0, 0, 0);
       }
-      const newEndTime = new Date(newStartTime.getTime() + duration)
+      const newEndTime = new Date(newStartTime.getTime() + duration);
 
       const updatedEvent = {
         ...draggedEvent,
         startTime: newStartTime,
         endTime: newEndTime,
-      }
+      };
 
-      setEvents((prev) => prev.map((e) => (e.id === draggedEvent.id ? updatedEvent : e)))
-      onEventUpdate?.(draggedEvent.id, updatedEvent)
-      setDraggedEvent(null)
+      setEvents((prev) =>
+        prev.map((e) => (e.id === draggedEvent.id ? updatedEvent : e)),
+      );
+      onEventUpdate?.(draggedEvent.id, updatedEvent);
+      setDraggedEvent(null);
     },
     [draggedEvent, onEventUpdate],
-  )
+  );
 
   const navigateDate = useCallback(
     (direction: "prev" | "next") => {
       setCurrentDate((prev) => {
-        const newDate = new Date(prev)
+        const newDate = new Date(prev);
         if (view === "month") {
-          newDate.setMonth(prev.getMonth() + (direction === "next" ? 1 : -1))
+          newDate.setMonth(prev.getMonth() + (direction === "next" ? 1 : -1));
         } else if (view === "week") {
-          newDate.setDate(prev.getDate() + (direction === "next" ? 7 : -7))
+          newDate.setDate(prev.getDate() + (direction === "next" ? 7 : -7));
         } else if (view === "day") {
-          newDate.setDate(prev.getDate() + (direction === "next" ? 1 : -1))
+          newDate.setDate(prev.getDate() + (direction === "next" ? 1 : -1));
         }
-        return newDate
-      })
+        return newDate;
+      });
     },
     [view],
-  )
+  );
 
   const getColorClasses = useCallback(
     (colorValue: string) => {
-      const color = colors.find((c) => c.value === colorValue)
-      return color || colors[0]
+      const color = colors.find((c) => c.value === colorValue);
+      return color || colors[0];
     },
     [colors],
-  )
+  );
 
   const toggleTag = (tag: string, isCreating: boolean) => {
     if (isCreating) {
       setNewEvent((prev) => ({
         ...prev,
-        tags: prev.tags?.includes(tag) ? prev.tags.filter((t) => t !== tag) : [...(prev.tags || []), tag],
-      }))
+        tags: prev.tags?.includes(tag)
+          ? prev.tags.filter((t) => t !== tag)
+          : [...(prev.tags || []), tag],
+      }));
     } else {
       setSelectedEvent((prev) =>
         prev
           ? {
               ...prev,
-              tags: prev.tags?.includes(tag) ? prev.tags.filter((t) => t !== tag) : [...(prev.tags || []), tag],
+              tags: prev.tags?.includes(tag)
+                ? prev.tags.filter((t) => t !== tag)
+                : [...(prev.tags || []), tag],
             }
           : null,
-      )
+      );
     }
-  }
+  };
+
+  const getActiveEventValue = <K extends keyof Event>(key: K) => {
+    return isCreating ? newEvent[key] : selectedEvent?.[key];
+  };
+
+  const updateActiveEventValue = <K extends keyof Event>(
+    key: K,
+    value: Event[K],
+  ) => {
+    if (isCreating) {
+      setNewEvent((prev) => ({ ...prev, [key]: value }));
+    } else {
+      setSelectedEvent((prev) => (prev ? { ...prev, [key]: value } : null));
+    }
+  };
+
+  const formatDateValue = (date?: Date) => {
+    if (!date) return "";
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 10);
+  };
+
+  const formatTimeValue = (date?: Date) => {
+    if (!date) return "";
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(11, 16);
+  };
+
+  const mergeDateAndTime = (
+    currentDate: Date | undefined,
+    value: string,
+    type: "date" | "time",
+  ) => {
+    const nextDate = currentDate ? new Date(currentDate) : new Date();
+
+    if (type === "date") {
+      const [year, month, day] = value.split("-").map(Number);
+      nextDate.setFullYear(year, month - 1, day);
+    }
+
+    if (type === "time") {
+      const [hours, minutes] = value.split(":").map(Number);
+      nextDate.setHours(hours, minutes, 0, 0);
+    }
+
+    return nextDate;
+  };
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
@@ -283,13 +384,27 @@ export function EventManager({
             {view === "list" && "All Events"}
           </h2>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => navigateDate("prev")} className="h-8 w-8">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => navigateDate("prev")}
+              className="h-8 w-8"
+            >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentDate(new Date())}
+            >
               Today
             </Button>
-            <Button variant="outline" size="icon" onClick={() => navigateDate("next")} className="h-8 w-8">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => navigateDate("next")}
+              className="h-8 w-8"
+            >
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -298,7 +413,7 @@ export function EventManager({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {/* Mobile: Select dropdown */}
           <div className="sm:hidden">
-            <Select value={view} onValueChange={(value: any) => setView(value)}>
+            <Select value={view} onValueChange={(value: unknown) => setView(value)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -373,8 +488,8 @@ export function EventManager({
 
           <Button
             onClick={() => {
-              setIsCreating(true)
-              setIsDialogOpen(true)
+              setIsCreating(true);
+              setIsDialogOpen(true);
             }}
             className="w-full sm:w-auto"
           >
@@ -411,7 +526,11 @@ export function EventManager({
             {/* Color Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent"
+                >
                   <Filter className="h-4 w-4" />
                   Colors
                   {selectedColors.length > 0 && (
@@ -430,8 +549,10 @@ export function EventManager({
                     checked={selectedColors.includes(color.value)}
                     onCheckedChange={(checked) => {
                       setSelectedColors((prev) =>
-                        checked ? [...prev, color.value] : prev.filter((c) => c !== color.value),
-                      )
+                        checked
+                          ? [...prev, color.value]
+                          : prev.filter((c) => c !== color.value),
+                      );
                     }}
                   >
                     <div className="flex items-center gap-2">
@@ -446,7 +567,11 @@ export function EventManager({
             {/* Tag Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent"
+                >
                   <Filter className="h-4 w-4" />
                   Tags
                   {selectedTags.length > 0 && (
@@ -464,7 +589,11 @@ export function EventManager({
                     key={tag}
                     checked={selectedTags.includes(tag)}
                     onCheckedChange={(checked) => {
-                      setSelectedTags((prev) => (checked ? [...prev, tag] : prev.filter((t) => t !== tag)))
+                      setSelectedTags((prev) =>
+                        checked
+                          ? [...prev, tag]
+                          : prev.filter((t) => t !== tag),
+                      );
                     }}
                   >
                     {tag}
@@ -476,7 +605,11 @@ export function EventManager({
             {/* Category Filter */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 whitespace-nowrap flex-shrink-0 bg-transparent"
+                >
                   <Filter className="h-4 w-4" />
                   Categories
                   {selectedCategories.length > 0 && (
@@ -495,8 +628,10 @@ export function EventManager({
                     checked={selectedCategories.includes(category)}
                     onCheckedChange={(checked) => {
                       setSelectedCategories((prev) =>
-                        checked ? [...prev, category] : prev.filter((c) => c !== category),
-                      )
+                        checked
+                          ? [...prev, category]
+                          : prev.filter((c) => c !== category),
+                      );
                     }}
                   >
                     {category}
@@ -524,7 +659,11 @@ export function EventManager({
           {/* Color Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 bg-transparent"
+              >
                 <Filter className="h-4 w-4" />
                 Colors
                 {selectedColors.length > 0 && (
@@ -543,8 +682,10 @@ export function EventManager({
                   checked={selectedColors.includes(color.value)}
                   onCheckedChange={(checked) => {
                     setSelectedColors((prev) =>
-                      checked ? [...prev, color.value] : prev.filter((c) => c !== color.value),
-                    )
+                      checked
+                        ? [...prev, color.value]
+                        : prev.filter((c) => c !== color.value),
+                    );
                   }}
                 >
                   <div className="flex items-center gap-2">
@@ -559,7 +700,11 @@ export function EventManager({
           {/* Tag Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 bg-transparent"
+              >
                 <Filter className="h-4 w-4" />
                 Tags
                 {selectedTags.length > 0 && (
@@ -577,7 +722,9 @@ export function EventManager({
                   key={tag}
                   checked={selectedTags.includes(tag)}
                   onCheckedChange={(checked) => {
-                    setSelectedTags((prev) => (checked ? [...prev, tag] : prev.filter((t) => t !== tag)))
+                    setSelectedTags((prev) =>
+                      checked ? [...prev, tag] : prev.filter((t) => t !== tag),
+                    );
                   }}
                 >
                   {tag}
@@ -589,7 +736,11 @@ export function EventManager({
           {/* Category Filter */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 bg-transparent"
+              >
                 <Filter className="h-4 w-4" />
                 Categories
                 {selectedCategories.length > 0 && (
@@ -608,8 +759,10 @@ export function EventManager({
                   checked={selectedCategories.includes(category)}
                   onCheckedChange={(checked) => {
                     setSelectedCategories((prev) =>
-                      checked ? [...prev, category] : prev.filter((c) => c !== category),
-                    )
+                      checked
+                        ? [...prev, category]
+                        : prev.filter((c) => c !== category),
+                    );
                   }}
                 >
                   {category}
@@ -619,7 +772,12 @@ export function EventManager({
           </DropdownMenu>
 
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              className="gap-2"
+            >
               <X className="h-4 w-4" />
               Clear
             </Button>
@@ -631,25 +789,31 @@ export function EventManager({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Active filters:</span>
           {selectedColors.map((colorValue) => {
-            const color = getColorClasses(colorValue)
+            const color = getColorClasses(colorValue);
             return (
               <Badge key={colorValue} variant="secondary" className="gap-1">
                 <div className={cn("h-2 w-2 rounded-full", color.bg)} />
                 {color.name}
                 <button
-                  onClick={() => setSelectedColors((prev) => prev.filter((c) => c !== colorValue))}
+                  onClick={() =>
+                    setSelectedColors((prev) =>
+                      prev.filter((c) => c !== colorValue),
+                    )
+                  }
                   className="ml-1 hover:text-foreground"
                 >
                   <X className="h-3 w-3" />
                 </button>
               </Badge>
-            )
+            );
           })}
           {selectedTags.map((tag) => (
             <Badge key={tag} variant="secondary" className="gap-1">
               {tag}
               <button
-                onClick={() => setSelectedTags((prev) => prev.filter((t) => t !== tag))}
+                onClick={() =>
+                  setSelectedTags((prev) => prev.filter((t) => t !== tag))
+                }
                 className="ml-1 hover:text-foreground"
               >
                 <X className="h-3 w-3" />
@@ -660,7 +824,11 @@ export function EventManager({
             <Badge key={category} variant="secondary" className="gap-1">
               {category}
               <button
-                onClick={() => setSelectedCategories((prev) => prev.filter((c) => c !== category))}
+                onClick={() =>
+                  setSelectedCategories((prev) =>
+                    prev.filter((c) => c !== category),
+                  )
+                }
                 className="ml-1 hover:text-foreground"
               >
                 <X className="h-3 w-3" />
@@ -676,8 +844,8 @@ export function EventManager({
           currentDate={currentDate}
           events={filteredEvents}
           onEventClick={(event) => {
-            setSelectedEvent(event)
-            setIsDialogOpen(true)
+            setSelectedEvent(event);
+            setIsDialogOpen(true);
           }}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
@@ -691,8 +859,8 @@ export function EventManager({
           currentDate={currentDate}
           events={filteredEvents}
           onEventClick={(event) => {
-            setSelectedEvent(event)
-            setIsDialogOpen(true)
+            setSelectedEvent(event);
+            setIsDialogOpen(true);
           }}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
@@ -706,8 +874,8 @@ export function EventManager({
           currentDate={currentDate}
           events={filteredEvents}
           onEventClick={(event) => {
-            setSelectedEvent(event)
-            setIsDialogOpen(true)
+            setSelectedEvent(event);
+            setIsDialogOpen(true);
           }}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
@@ -720,8 +888,8 @@ export function EventManager({
         <ListView
           events={filteredEvents}
           onEventClick={(event) => {
-            setSelectedEvent(event)
-            setIsDialogOpen(true)
+            setSelectedEvent(event);
+            setIsDialogOpen(true);
           }}
           getColorClasses={getColorClasses}
         />
@@ -731,9 +899,13 @@ export function EventManager({
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{isCreating ? "Create Event" : "Event Details"}</DialogTitle>
+            <DialogTitle>
+              {isCreating ? "Create Event" : "Event Details"}
+            </DialogTitle>
             <DialogDescription>
-              {isCreating ? "Add a new event to your calendar" : "View and edit event details"}
+              {isCreating
+                ? "Add a new event to your calendar"
+                : "View and edit event details"}
             </DialogDescription>
           </DialogHeader>
 
@@ -745,8 +917,13 @@ export function EventManager({
                 value={isCreating ? newEvent.title : selectedEvent?.title}
                 onChange={(e) =>
                   isCreating
-                    ? setNewEvent((prev) => ({ ...prev, title: e.target.value }))
-                    : setSelectedEvent((prev) => (prev ? { ...prev, title: e.target.value } : null))
+                    ? setNewEvent((prev) => ({
+                        ...prev,
+                        title: e.target.value,
+                      }))
+                    : setSelectedEvent((prev) =>
+                        prev ? { ...prev, title: e.target.value } : null,
+                      )
                 }
                 placeholder="Event title"
               />
@@ -756,75 +933,141 @@ export function EventManager({
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
-                value={isCreating ? newEvent.description : selectedEvent?.description}
+                value={
+                  isCreating ? newEvent.description : selectedEvent?.description
+                }
                 onChange={(e) =>
                   isCreating
                     ? setNewEvent((prev) => ({
                         ...prev,
                         description: e.target.value,
                       }))
-                    : setSelectedEvent((prev) => (prev ? { ...prev, description: e.target.value } : null))
+                    : setSelectedEvent((prev) =>
+                        prev ? { ...prev, description: e.target.value } : null,
+                      )
                 }
                 placeholder="Event description"
                 rows={3}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="startTime">Start Time</Label>
-                <Input
-                  id="startTime"
-                  type="datetime-local"
-                  value={
-                    isCreating
-                      ? newEvent.startTime
-                        ? new Date(newEvent.startTime.getTime() - newEvent.startTime.getTimezoneOffset() * 60000)
-                            .toISOString()
-                            .slice(0, 16)
-                        : ""
-                      : selectedEvent
-                        ? new Date(
-                            selectedEvent.startTime.getTime() - selectedEvent.startTime.getTimezoneOffset() * 60000,
-                          )
-                            .toISOString()
-                            .slice(0, 16)
-                        : ""
-                  }
-                  onChange={(e) => {
-                    const date = new Date(e.target.value)
-                    isCreating
-                      ? setNewEvent((prev) => ({ ...prev, startTime: date }))
-                      : setSelectedEvent((prev) => (prev ? { ...prev, startTime: date } : null))
-                  }}
-                />
+            <div className="rounded-2xl border border-border/70 bg-muted/20 p-4">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Schedule
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Set the date and time range for this event.
+                  </p>
+                </div>
+
+                <Badge variant="outline" className="rounded-full">
+                  <Clock className="mr-1 size-3" />
+                  Time
+                </Badge>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="endTime">End Time</Label>
-                <Input
-                  id="endTime"
-                  type="datetime-local"
-                  value={
-                    isCreating
-                      ? newEvent.endTime
-                        ? new Date(newEvent.endTime.getTime() - newEvent.endTime.getTimezoneOffset() * 60000)
-                            .toISOString()
-                            .slice(0, 16)
-                        : ""
-                      : selectedEvent
-                        ? new Date(selectedEvent.endTime.getTime() - selectedEvent.endTime.getTimezoneOffset() * 60000)
-                            .toISOString()
-                            .slice(0, 16)
-                        : ""
-                  }
-                  onChange={(e) => {
-                    const date = new Date(e.target.value)
-                    isCreating
-                      ? setNewEvent((prev) => ({ ...prev, endTime: date }))
-                      : setSelectedEvent((prev) => (prev ? { ...prev, endTime: date } : null))
-                  }}
-                />
+              <div className="space-y-4">
+                <div className="rounded-xl border bg-background p-3">
+                  <div className="mb-3 flex items-center gap-2">
+                    <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Calendar className="size-4" />
+                    </div>
+                    <div>
+                      <Label className="text-sm font-semibold">Starts</Label>
+                      <p className="text-xs text-muted-foreground">
+                        When the event begins
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px]">
+                    <Input
+                      type="date"
+                      value={formatDateValue(
+                        getActiveEventValue("startTime") as Date,
+                      )}
+                      onChange={(e) => {
+                        const current = getActiveEventValue("startTime") as
+                          | Date
+                          | undefined;
+                        updateActiveEventValue(
+                          "startTime",
+                          mergeDateAndTime(current, e.target.value, "date"),
+                        );
+                      }}
+                      className="h-10 rounded-xl"
+                    />
+
+                    <Input
+                      type="time"
+                      value={formatTimeValue(
+                        getActiveEventValue("startTime") as Date,
+                      )}
+                      onChange={(e) => {
+                        const current = getActiveEventValue("startTime") as
+                          | Date
+                          | undefined;
+                        updateActiveEventValue(
+                          "startTime",
+                          mergeDateAndTime(current, e.target.value, "time"),
+                        );
+                      }}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-xl border bg-background p-3">
+                  <div className="mb-3 flex items-center gap-2">
+                    <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                      <Clock className="size-4" />
+                    </div>
+                    <div>
+                      <Label className="text-sm font-semibold">Ends</Label>
+                      <p className="text-xs text-muted-foreground">
+                        When the event should finish
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px]">
+                    <Input
+                      type="date"
+                      value={formatDateValue(
+                        getActiveEventValue("endTime") as Date,
+                      )}
+                      onChange={(e) => {
+                        const current = getActiveEventValue("endTime") as
+                          | Date
+                          | undefined;
+                        updateActiveEventValue(
+                          "endTime",
+                          mergeDateAndTime(current, e.target.value, "date"),
+                        );
+                      }}
+                      className="h-10 rounded-xl"
+                    />
+
+                    <Input
+                      type="time"
+                      value={formatTimeValue(
+                        getActiveEventValue("endTime") as Date,
+                      )}
+                      onChange={(e) => {
+                        const current = getActiveEventValue("endTime") as
+                          | Date
+                          | undefined;
+                        updateActiveEventValue(
+                          "endTime",
+                          mergeDateAndTime(current, e.target.value, "time"),
+                        );
+                      }}
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -832,14 +1075,18 @@ export function EventManager({
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
                 <Select
-                  value={isCreating ? newEvent.category : selectedEvent?.category}
+                  value={
+                    isCreating ? newEvent.category : selectedEvent?.category
+                  }
                   onValueChange={(value) =>
                     isCreating
                       ? setNewEvent((prev) => ({ ...prev, category: value }))
-                      : setSelectedEvent((prev) => (prev ? { ...prev, category: value } : null))
+                      : setSelectedEvent((prev) =>
+                          prev ? { ...prev, category: value } : null,
+                        )
                   }
                 >
-                  <SelectTrigger id="category">
+                  <SelectTrigger id="category" className="w-full">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -859,10 +1106,12 @@ export function EventManager({
                   onValueChange={(value) =>
                     isCreating
                       ? setNewEvent((prev) => ({ ...prev, color: value }))
-                      : setSelectedEvent((prev) => (prev ? { ...prev, color: value } : null))
+                      : setSelectedEvent((prev) =>
+                          prev ? { ...prev, color: value } : null,
+                        )
                   }
                 >
-                  <SelectTrigger id="color">
+                  <SelectTrigger id="color" className="w-full">
                     <SelectValue placeholder="Select color" />
                   </SelectTrigger>
                   <SelectContent>
@@ -883,7 +1132,9 @@ export function EventManager({
               <Label>Tags</Label>
               <div className="flex flex-wrap gap-2">
                 {availableTags.map((tag) => {
-                  const isSelected = isCreating ? newEvent.tags?.includes(tag) : selectedEvent?.tags?.includes(tag)
+                  const isSelected = isCreating
+                    ? newEvent.tags?.includes(tag)
+                    : selectedEvent?.tags?.includes(tag);
                   return (
                     <Badge
                       key={tag}
@@ -893,7 +1144,7 @@ export function EventManager({
                     >
                       {tag}
                     </Badge>
-                  )
+                  );
                 })}
               </div>
             </div>
@@ -901,31 +1152,38 @@ export function EventManager({
 
           <DialogFooter>
             {!isCreating && (
-              <Button variant="destructive" onClick={() => selectedEvent && handleDeleteEvent(selectedEvent.id)}>
+              <Button
+                variant="destructive"
+                onClick={() =>
+                  selectedEvent && handleDeleteEvent(selectedEvent.id)
+                }
+              >
                 Delete
               </Button>
             )}
             <Button
               variant="outline"
               onClick={() => {
-                setIsDialogOpen(false)
-                setIsCreating(false)
-                setSelectedEvent(null)
+                setIsDialogOpen(false);
+                setIsCreating(false);
+                setSelectedEvent(null);
               }}
             >
               Cancel
             </Button>
-            <Button onClick={isCreating ? handleCreateEvent : handleUpdateEvent}>
+            <Button
+              onClick={isCreating ? handleCreateEvent : handleUpdateEvent}
+            >
               {isCreating ? "Create" : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
 
-// EventCard component with hover effect
+// EventCard component
 function EventCard({
   event,
   onEventClick,
@@ -934,32 +1192,32 @@ function EventCard({
   getColorClasses,
   variant = "default",
 }: {
-  event: Event
-  onEventClick: (event: Event) => void
-  onDragStart: (event: Event) => void
-  onDragEnd: () => void
-  getColorClasses: (color: string) => { bg: string; text: string }
-  variant?: "default" | "compact" | "detailed"
+  event: Event;
+  onEventClick: (event: Event) => void;
+  onDragStart: (event: Event) => void;
+  onDragEnd: () => void;
+  getColorClasses: (color: string) => { bg: string; text: string };
+  variant?: "default" | "compact" | "detailed";
 }) {
-  const [isHovered, setIsHovered] = useState(false)
-  const colorClasses = getColorClasses(event.color)
+  const [isHovered, setIsHovered] = useState(false);
+  const colorClasses = getColorClasses(event.color);
 
   const formatTime = (date: Date) => {
     return date.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
-    })
-  }
+    });
+  };
 
   const getDuration = () => {
-    const diff = event.endTime.getTime() - event.startTime.getTime()
-    const hours = Math.floor(diff / (1000 * 60 * 60))
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+    const diff = event.endTime.getTime() - event.startTime.getTime();
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     if (hours > 0) {
-      return `${hours}h ${minutes}m`
+      return `${hours}h ${minutes}m`;
     }
-    return `${minutes}m`
-  }
+    return `${minutes}m`;
+  };
 
   if (variant === "compact") {
     return (
@@ -977,7 +1235,6 @@ function EventCard({
             "rounded px-1.5 py-0.5 text-xs font-medium transition-all duration-300",
             colorClasses.bg,
             "text-white truncate animate-in fade-in slide-in-from-top-1",
-            isHovered && "scale-105 shadow-lg z-10",
           )}
         >
           {event.title}
@@ -987,10 +1244,21 @@ function EventCard({
             <Card className="border-2 p-3 shadow-xl">
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-semibold text-sm leading-tight">{event.title}</h4>
-                  <div className={cn("h-3 w-3 rounded-full flex-shrink-0", colorClasses.bg)} />
+                  <h4 className="font-semibold text-sm leading-tight">
+                    {event.title}
+                  </h4>
+                  <div
+                    className={cn(
+                      "h-3 w-3 rounded-full flex-shrink-0",
+                      colorClasses.bg,
+                    )}
+                  />
                 </div>
-                {event.description && <p className="text-xs text-muted-foreground line-clamp-2">{event.description}</p>}
+                {event.description && (
+                  <p className="text-xs text-muted-foreground line-clamp-2">
+                    {event.description}
+                  </p>
+                )}
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="h-3 w-3" />
                   <span>
@@ -1005,7 +1273,11 @@ function EventCard({
                     </Badge>
                   )}
                   {event.tags?.map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-[10px] h-5">
+                    <Badge
+                      key={tag}
+                      variant="outline"
+                      className="text-[10px] h-5"
+                    >
                       {tag}
                     </Badge>
                   ))}
@@ -1015,7 +1287,7 @@ function EventCard({
           </div>
         )}
       </div>
-    )
+    );
   }
 
   if (variant === "detailed") {
@@ -1031,11 +1303,14 @@ function EventCard({
           "cursor-pointer rounded-lg p-3 transition-all duration-300",
           colorClasses.bg,
           "text-white animate-in fade-in slide-in-from-left-2",
-          isHovered && "scale-[1.03] shadow-2xl ring-2 ring-white/50",
         )}
       >
         <div className="font-semibold">{event.title}</div>
-        {event.description && <div className="mt-1 text-sm opacity-90 line-clamp-2">{event.description}</div>}
+        {event.description && (
+          <div className="mt-1 text-sm opacity-90 line-clamp-2">
+            {event.description}
+          </div>
+        )}
         <div className="mt-2 flex items-center gap-2 text-xs opacity-80">
           <Clock className="h-3 w-3" />
           {formatTime(event.startTime)} - {formatTime(event.endTime)}
@@ -1055,7 +1330,7 @@ function EventCard({
           </div>
         )}
       </div>
-    )
+    );
   }
 
   return (
@@ -1073,7 +1348,6 @@ function EventCard({
           "cursor-pointer rounded px-2 py-1 text-xs font-medium transition-all duration-300",
           colorClasses.bg,
           "text-white animate-in fade-in slide-in-from-left-1",
-          isHovered && "scale-105 shadow-lg z-10",
         )}
       >
         <div className="truncate">{event.title}</div>
@@ -1084,9 +1358,18 @@ function EventCard({
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <h4 className="font-semibold leading-tight">{event.title}</h4>
-                <div className={cn("h-4 w-4 rounded-full flex-shrink-0", colorClasses.bg)} />
+                <div
+                  className={cn(
+                    "h-4 w-4 rounded-full flex-shrink-0",
+                    colorClasses.bg,
+                  )}
+                />
               </div>
-              {event.description && <p className="text-sm text-muted-foreground">{event.description}</p>}
+              {event.description && (
+                <p className="text-sm text-muted-foreground">
+                  {event.description}
+                </p>
+              )}
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" />
@@ -1113,7 +1396,7 @@ function EventCard({
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // Month View Component
@@ -1126,53 +1409,64 @@ function MonthView({
   onDrop,
   getColorClasses,
 }: {
-  currentDate: Date
-  events: Event[]
-  onEventClick: (event: Event) => void
-  onDragStart: (event: Event) => void
-  onDragEnd: () => void
-  onDrop: (date: Date) => void
-  getColorClasses: (color: string) => { bg: string; text: string }
+  currentDate: Date;
+  events: Event[];
+  onEventClick: (event: Event) => void;
+  onDragStart: (event: Event) => void;
+  onDragEnd: () => void;
+  onDrop: (date: Date) => void;
+  getColorClasses: (color: string) => { bg: string; text: string };
 }) {
-  const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
-  const lastDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0)
-  const startDate = new Date(firstDayOfMonth)
-  startDate.setDate(startDate.getDate() - startDate.getDay())
+  const firstDayOfMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth(),
+    1,
+  );
+  const lastDayOfMonth = new Date(
+    currentDate.getFullYear(),
+    currentDate.getMonth() + 1,
+    0,
+  );
+  const startDate = new Date(firstDayOfMonth);
+  startDate.setDate(startDate.getDate() - startDate.getDay());
 
-  const days = []
-  const currentDay = new Date(startDate)
+  const days = [];
+  const currentDay = new Date(startDate);
 
   for (let i = 0; i < 42; i++) {
-    days.push(new Date(currentDay))
-    currentDay.setDate(currentDay.getDate() + 1)
+    days.push(new Date(currentDay));
+    currentDay.setDate(currentDay.getDate() + 1);
   }
 
   const getEventsForDay = (date: Date) => {
     return events.filter((event) => {
-      const eventDate = new Date(event.startTime)
+      const eventDate = new Date(event.startTime);
       return (
         eventDate.getDate() === date.getDate() &&
         eventDate.getMonth() === date.getMonth() &&
         eventDate.getFullYear() === date.getFullYear()
-      )
-    })
-  }
+      );
+    });
+  };
 
   return (
-    <Card className="overflow-hidden p-0 rounded-none">
+    <Card className="overflow-hidden p-0 gap-0">
       <div className="grid grid-cols-7 border-b">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-          <div key={day} className="border-r p-3 text-center text-xs font-medium last:border-r-0 sm:text-sm">
+          <div
+            key={day}
+            className="border-r p-3 text-center text-xs font-medium last:border-r-0 sm:text-sm"
+          >
             <span className="hidden sm:inline">{day}</span>
             <span className="sm:hidden">{day.charAt(0)}</span>
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 -mt-6">
+      <div className="grid grid-cols-7">
         {days.map((day, index) => {
-          const dayEvents = getEventsForDay(day)
-          const isCurrentMonth = day.getMonth() === currentDate.getMonth()
-          const isToday = day.toDateString() === new Date().toDateString()
+          const dayEvents = getEventsForDay(day);
+          const isCurrentMonth = day.getMonth() === currentDate.getMonth();
+          const isToday = day.toDateString() === new Date().toDateString();
 
           return (
             <div
@@ -1188,7 +1482,8 @@ function MonthView({
               <div
                 className={cn(
                   "mb-1 flex h-5 w-5 items-center justify-center rounded-full text-xs sm:h-6 sm:w-6 sm:text-sm",
-                  isToday && "bg-gray-400 text-primary-foreground font-semibold",
+                  isToday &&
+                    "bg-gray-400 text-primary-foreground font-semibold",
                 )}
               >
                 {day.getDate()}
@@ -1206,15 +1501,17 @@ function MonthView({
                   />
                 ))}
                 {dayEvents.length > 3 && (
-                  <div className="text-[10px] text-muted-foreground sm:text-xs">+{dayEvents.length - 3} more</div>
+                  <div className="text-[10px] text-muted-foreground sm:text-xs">
+                    +{dayEvents.length - 3} more
+                  </div>
                 )}
               </div>
             </div>
-          )
+          );
         })}
       </div>
     </Card>
-  )
+  );
 }
 
 // Week View Component
@@ -1227,58 +1524,67 @@ function WeekView({
   onDrop,
   getColorClasses,
 }: {
-  currentDate: Date
-  events: Event[]
-  onEventClick: (event: Event) => void
-  onDragStart: (event: Event) => void
-  onDragEnd: () => void
-  onDrop: (date: Date, hour: number) => void
-  getColorClasses: (color: string) => { bg: string; text: string }
+  currentDate: Date;
+  events: Event[];
+  onEventClick: (event: Event) => void;
+  onDragStart: (event: Event) => void;
+  onDragEnd: () => void;
+  onDrop: (date: Date, hour: number) => void;
+  getColorClasses: (color: string) => { bg: string; text: string };
 }) {
-  const startOfWeek = new Date(currentDate)
-  startOfWeek.setDate(currentDate.getDay())
+  const startOfWeek = new Date(currentDate);
+  startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
 
   const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(startOfWeek)
-    day.setDate(startOfWeek.getDate() + i)
-    return day
-  })
+    const day = new Date(startOfWeek);
+    day.setDate(startOfWeek.getDate() + i);
+    return day;
+  });
 
-  const hours = Array.from({ length: 24 }, (_, i) => i)
+  const hours = Array.from({ length: 24 }, (_, i) => i);
 
   const getEventsForDayAndHour = (date: Date, hour: number) => {
     return events.filter((event) => {
-      const eventDate = new Date(event.startTime)
-      const eventHour = eventDate.getHours()
+      const eventDate = new Date(event.startTime);
+      const eventHour = eventDate.getHours();
       return (
         eventDate.getDate() === date.getDate() &&
         eventDate.getMonth() === date.getMonth() &&
         eventDate.getFullYear() === date.getFullYear() &&
         eventHour === hour
-      )
-    })
-  }
+      );
+    });
+  };
 
   return (
-    <Card className="overflow-auto">
+    <Card className="overflow-auto py-0 gap-0">
       <div className="grid grid-cols-8 border-b">
-        <div className="border-r p-2 text-center text-xs font-medium sm:text-sm">Time</div>
+        <div className="border-r p-2 text-center text-xs font-medium sm:text-sm">
+          Time
+        </div>
         {weekDays.map((day) => (
           <div
             key={day.toISOString()}
             className="border-r p-2 text-center text-xs font-medium last:border-r-0 sm:text-sm"
           >
-            <div className="hidden sm:block">{day.toLocaleDateString("en-US", { weekday: "short" })}</div>
-            <div className="sm:hidden">{day.toLocaleDateString("en-US", { weekday: "narrow" })}</div>
+            <div className="hidden sm:block">
+              {day.toLocaleDateString("en-US", { weekday: "short" })}
+            </div>
+            <div className="sm:hidden">
+              {day.toLocaleDateString("en-US", { weekday: "narrow" })}
+            </div>
             <div className="text-[10px] text-muted-foreground sm:text-xs">
-              {day.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              {day.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              })}
             </div>
           </div>
         ))}
       </div>
       <div className="grid grid-cols-8">
         {hours.map((hour) => (
-          <>
+          <Fragment key={hour}>
             <div
               key={`time-${hour}`}
               className="border-b border-r p-1 text-[10px] text-muted-foreground sm:p-2 sm:text-xs"
@@ -1286,7 +1592,7 @@ function WeekView({
               {hour.toString().padStart(2, "0")}:00
             </div>
             {weekDays.map((day) => {
-              const dayEvents = getEventsForDayAndHour(day, hour)
+              const dayEvents = getEventsForDayAndHour(day, hour);
               return (
                 <div
                   key={`${day.toISOString()}-${hour}`}
@@ -1308,13 +1614,13 @@ function WeekView({
                     ))}
                   </div>
                 </div>
-              )
+              );
             })}
-          </>
+          </Fragment>
         ))}
       </div>
     </Card>
-  )
+  );
 }
 
 // Day View Component
@@ -1327,34 +1633,34 @@ function DayView({
   onDrop,
   getColorClasses,
 }: {
-  currentDate: Date
-  events: Event[]
-  onEventClick: (event: Event) => void
-  onDragStart: (event: Event) => void
-  onDragEnd: () => void
-  onDrop: (date: Date, hour: number) => void
-  getColorClasses: (color: string) => { bg: string; text: string }
+  currentDate: Date;
+  events: Event[];
+  onEventClick: (event: Event) => void;
+  onDragStart: (event: Event) => void;
+  onDragEnd: () => void;
+  onDrop: (date: Date, hour: number) => void;
+  getColorClasses: (color: string) => { bg: string; text: string };
 }) {
-  const hours = Array.from({ length: 24 }, (_, i) => i)
+  const hours = Array.from({ length: 24 }, (_, i) => i);
 
   const getEventsForHour = (hour: number) => {
     return events.filter((event) => {
-      const eventDate = new Date(event.startTime)
-      const eventHour = eventDate.getHours()
+      const eventDate = new Date(event.startTime);
+      const eventHour = eventDate.getHours();
       return (
         eventDate.getDate() === currentDate.getDate() &&
         eventDate.getMonth() === currentDate.getMonth() &&
         eventDate.getFullYear() === currentDate.getFullYear() &&
         eventHour === hour
-      )
-    })
-  }
+      );
+    });
+  };
 
   return (
-    <Card className="overflow-auto">
+    <Card className="overflow-auto py-0 gap-0">
       <div className="space-y-0">
         {hours.map((hour) => {
-          const hourEvents = getEventsForHour(hour)
+          const hourEvents = getEventsForHour(hour);
           return (
             <div
               key={hour}
@@ -1381,11 +1687,11 @@ function DayView({
                 </div>
               </div>
             </div>
-          )
+          );
         })}
       </div>
     </Card>
-  )
+  );
 }
 
 // List View Component
@@ -1394,11 +1700,13 @@ function ListView({
   onEventClick,
   getColorClasses,
 }: {
-  events: Event[]
-  onEventClick: (event: Event) => void
-  getColorClasses: (color: string) => { bg: string; text: string }
+  events: Event[];
+  onEventClick: (event: Event) => void;
+  getColorClasses: (color: string) => { bg: string; text: string };
 }) {
-  const sortedEvents = [...events].sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+  const sortedEvents = [...events].sort(
+    (a, b) => a.startTime.getTime() - b.startTime.getTime(),
+  );
 
   const groupedEvents = sortedEvents.reduce(
     (acc, event) => {
@@ -1407,33 +1715,40 @@ function ListView({
         year: "numeric",
         month: "long",
         day: "numeric",
-      })
+      });
       if (!acc[dateKey]) {
-        acc[dateKey] = []
+        acc[dateKey] = [];
       }
-      acc[dateKey].push(event)
-      return acc
+      acc[dateKey].push(event);
+      return acc;
     },
     {} as Record<string, Event[]>,
-  )
+  );
 
   return (
     <Card className="p-3 sm:p-4">
       <div className="space-y-6">
         {Object.entries(groupedEvents).map(([date, dateEvents]) => (
           <div key={date} className="space-y-3">
-            <h3 className="text-xs font-semibold text-muted-foreground sm:text-sm">{date}</h3>
+            <h3 className="text-xs font-semibold text-muted-foreground sm:text-sm">
+              {date}
+            </h3>
             <div className="space-y-2">
               {dateEvents.map((event) => {
-                const colorClasses = getColorClasses(event.color)
+                const colorClasses = getColorClasses(event.color);
                 return (
                   <div
                     key={event.id}
                     onClick={() => onEventClick(event)}
-                    className="group cursor-pointer rounded-lg border bg-card p-3 transition-all hover:shadow-md hover:scale-[1.01] animate-in fade-in slide-in-from-bottom-2 duration-300 sm:p-4"
+                    className="group cursor-pointer rounded-lg border bg-card p-3 transition-all animate-in fade-in slide-in-from-bottom-2 duration-300 sm:p-4"
                   >
                     <div className="flex items-start gap-2 sm:gap-3">
-                      <div className={cn("mt-1 h-2.5 w-2.5 rounded-full sm:h-3 sm:w-3", colorClasses.bg)} />
+                      <div
+                        className={cn(
+                          "mt-1 h-2.5 w-2.5 rounded-full sm:h-3 sm:w-3",
+                          colorClasses.bg,
+                        )}
+                      />
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
@@ -1470,7 +1785,11 @@ function ListView({
                           {event.tags && event.tags.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {event.tags.map((tag) => (
-                                <Badge key={tag} variant="outline" className="text-[10px] h-4 sm:text-xs sm:h-5">
+                                <Badge
+                                  key={tag}
+                                  variant="outline"
+                                  className="text-[10px] h-4 sm:text-xs sm:h-5"
+                                >
                                   {tag}
                                 </Badge>
                               ))}
@@ -1480,15 +1799,17 @@ function ListView({
                       </div>
                     </div>
                   </div>
-                )
+                );
               })}
             </div>
           </div>
         ))}
         {sortedEvents.length === 0 && (
-          <div className="py-12 text-center text-sm text-muted-foreground sm:text-base">No events found</div>
+          <div className="py-12 text-center text-sm text-muted-foreground sm:text-base">
+            No events found
+          </div>
         )}
       </div>
     </Card>
-  )
+  );
 }

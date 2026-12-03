@@ -13,15 +13,11 @@ import {
   Sparkles,
   ArrowRight,
   Tag,
-  Bookmark,
-  TrendingUp,
-  Heart,
-  MessageCircle,
+
   X,
-  Linkedin,
-  Facebook,
+
   Copy,
-  Check,
+  
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -32,40 +28,7 @@ import {
   IconBrandWhatsapp,
   IconBrandX,
 } from "@tabler/icons-react";
-
-interface BlogAuthor {
-  name: string;
-  avatar?: string;
-  role?: string;
-}
-
-interface BlogCategory {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-interface BlogPost {
-  id: string;
-  title: string;
-  slug: string;
-  excerpt: string;
-  content: string;
-  featuredImage: string;
-  author: BlogAuthor;
-  categories: BlogCategory[];
-  tags: string[];
-  readTime: number;
-  publishedAt: string;
-  updatedAt: string;
-  isPublished: boolean;
-  isFeatured: boolean;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  metaDescription?: string;
-  metaKeywords?: string[];
-}
+import { BlogPost } from "@/types/blog";
 
 interface AnimatedHeadingProps {
   children: React.ReactNode;
@@ -162,7 +125,6 @@ const AnimatedCard: React.FC<AnimatedCardProps> = ({
 };
 
 export default function BlogDetailsClient({ slug }: { slug: string }) {
-  const router = useRouter();
 
   const [currentBlog, setCurrentBlog] = useState<BlogPost | null>(null);
   const [loading, setLoading] = useState(true);
@@ -256,6 +218,12 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
 
   const blog = currentBlog;
 
+  const authorName = blog.author?.name ?? "AkiliNova Team"
+const authorRole = blog.author?.role ?? "AkiliNova Technologies"
+const authorInitial = authorName.charAt(0).toUpperCase()
+const publishedAt = blog.publishedAt ?? blog.createdAt ?? new Date().toISOString()
+const excerpt = blog.excerpt ?? ""
+
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
 
   const encodedUrl = encodeURIComponent(currentUrl);
@@ -315,16 +283,16 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] flex items-center justify-center text-white font-bold">
-                      {blog.author.name.charAt(0)}
-                    </div>
+                          {authorInitial}
+                        </div>
                     <div>
                       <h3 className="text-gray-900 font-semibold text-sm">
-                        {blog.author.name}
+                        {authorName}
                       </h3>
                       <div className="flex items-center gap-2 mt-1">
                         <div className="flex items-center gap-1 text-xs text-gray-500">
                           <Calendar className="h-3 w-3" />
-                          <span>{formatDate(blog.publishedAt)}</span>
+                          <span>{formatDate(publishedAt)}</span>
                         </div>
                         <div className="flex items-center gap-1 text-xs text-gray-500">
                           <Clock className="h-3 w-3" />
@@ -431,15 +399,15 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
                   <div className="flex items-center gap-4">
                     <div className="flex-shrink-0">
                       <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] flex items-center justify-center text-white font-bold text-lg">
-                        {blog.author.name.charAt(0)}
+                        {authorInitial}
                       </div>
                     </div>
                     <div className="flex-1">
                       <h3 className="text-gray-900 font-semibold text-lg">
-                        {blog.author.name}
+                        {authorName}
                       </h3>
                       <p className="text-gray-600">
-                        {blog.author.role || "AkiliNova Tech"}
+                        {authorRole}
                       </p>
                       <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                         <div className="flex items-center gap-1">
@@ -448,7 +416,7 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
                         </div>
                         <div className="flex items-center gap-1">
                           <Calendar className="h-4 w-4 text-[#FF6B00]" />
-                          <span>{formatDate(blog.publishedAt)}</span>
+                          <span>{formatDate(publishedAt)}</span>
                         </div>
                       </div>
                     </div>
@@ -504,7 +472,7 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
                                   <span className="flex items-center gap-1">
                                     <Calendar className="h-3 w-3 hidden xs:inline" />
                                     <span>
-                                      {formatDate(article.publishedAt)}
+                                      {formatDate(publishedAt)}
                                     </span>
                                   </span>
                                   <span className="hidden sm:inline">•</span>
@@ -546,7 +514,7 @@ export default function BlogDetailsClient({ slug }: { slug: string }) {
                         <span>Published</span>
                       </div>
                       <span className="font-semibold text-sm">
-                        {new Date(blog.publishedAt).toLocaleDateString(
+                        {new Date(publishedAt).toLocaleDateString(
                           "en-US",
                           {
                             month: "short",
@@ -674,6 +642,9 @@ const BlogHeroSection = ({ blog }: { blog: BlogPost }) => {
   const [isInView, setIsInView] = useState(false);
   const router = useRouter();
 
+  const authorName = blog.author?.name ?? "AkiliNova Team"
+const publishedAt = blog.publishedAt ?? blog.createdAt ?? new Date().toISOString()
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -762,13 +733,13 @@ const BlogHeroSection = ({ blog }: { blog: BlogPost }) => {
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 sm:h-5 sm:w-5 text-[#FF6B00]" />
               <span className="text-sm sm:text-base">
-                {blog.author.name.split(" ")[0]}
+                {authorName.split(" ")[0]}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 sm:h-5 sm:w-5 text-[#FF6B00]" />
               <span className="text-sm sm:text-base">
-                {formatDate(blog.publishedAt)}
+                {formatDate(publishedAt)}
               </span>
             </div>
             <div className="flex items-center gap-2">

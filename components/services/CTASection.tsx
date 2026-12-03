@@ -10,7 +10,7 @@ interface ServicesCTASectionProps {
 
 export default function ServicesCTASection({
   title = "Ready to Transform Your Business?",
-  description = "Let's discuss how our technology solutions can drive your growth and digital transformation."
+  description = "Let&apos;s discuss how our technology solutions can drive your growth and digital transformation."
 }: ServicesCTASectionProps) {
   const [isHovered, setIsHovered] = useState<"project" | "consultation" | null>(null);
 
@@ -64,7 +64,7 @@ export default function ServicesCTASection({
               <button
                 onMouseEnter={() => setIsHovered("consultation")}
                 onMouseLeave={() => setIsHovered(null)}
-                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-white text-gray-700 font-semibold rounded-xl border-2 border-gray-300 hover:border-orange-500 hover:text-orange-600 transition-all duration-300 hover:-translate-y-0.5"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-white text-gray-700 font-semibold rounded-xl border-2 border-gray-300 hover:border-orange-500 hover:text-orange-700 transition-all duration-300 hover:-translate-y-0.5"
               >
                 <Calendar className="w-5 h-5" />
                 <span>Book Free Consultation</span>
@@ -77,13 +77,13 @@ export default function ServicesCTASection({
               <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
                 <a 
                   href="tel:+256789874647" 
-                  className="text-gray-900 font-semibold hover:text-orange-600 transition-colors duration-300"
+                  className="text-gray-900 font-semibold hover:text-orange-700 transition-colors duration-300"
                 >
                   📞 +256 789 874 647
                 </a>
                 <a 
                   href="mailto:info@akilinova.com" 
-                  className="text-gray-900 font-semibold hover:text-orange-600 transition-colors duration-300"
+                  className="text-gray-900 font-semibold hover:text-orange-700 transition-colors duration-300"
                 >
                   ✉️ info@akilinova.com
                 </a>

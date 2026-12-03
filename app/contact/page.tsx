@@ -4,10 +4,15 @@ import FormAndFAQSection from "@/components/contact/FormAndFAQSection";
 import ChatWidget from "@/components/ChatWidget";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import Script from "next/script";
 import { Metadata } from "next";
-import { SITE_CONFIG, COMMON_KEYWORDS } from "@/lib/seo-utils";
+import { 
+  SITE_CONFIG, 
+  COMMON_KEYWORDS, 
+  generateBreadcrumbSchema, 
+  injectJsonLd 
+} from "@/lib/seo-utils";
 
+// 1. Fully Consolidated Static Metadata Core
 export const metadata: Metadata = {
   title: `Contact ${SITE_CONFIG.name} - Get a Free Consultation | Kampala, Uganda`,
   description: `Contact ${SITE_CONFIG.name} for web development, mobile apps, AI solutions, and cloud services. Located in Kampala, Uganda. Get a free consultation and project quote today!`,
@@ -55,6 +60,7 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  // 2. Structured Contact Entity Map
   const contactSchema = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
@@ -86,59 +92,33 @@ export default function ContactPage() {
           email: SITE_CONFIG.email,
           contactType: "Sales",
           availableLanguage: ["English"],
+          areaServed: ["Africa", "Global"]
         },
       ],
     },
   };
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_CONFIG.url,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Contact",
-        item: `${SITE_CONFIG.url}/contact`,
-      },
-    ],
-  };
+  // 3. Unified Project Breadcrumb Schema Instance
+  const breadcrumbData = generateBreadcrumbSchema([
+    { name: "Home", url: SITE_CONFIG.url },
+    { name: "Contact", url: `${SITE_CONFIG.url}/contact` },
+  ]);
 
   return (
     <>
+      {/* Structural Metadata Streams Injected on First Paint */}
+      {injectJsonLd(contactSchema)}
+      {injectJsonLd(breadcrumbData)}
+
       <Navbar />
       <div className="min-h-screen">
         <ContactHeroSection />
+        {/* Optional Section placeholder depending on your design needs: */}
+        {/* <ContactMethodsSection /> */}
         <FormAndFAQSection />
         <ChatWidget />
       </div>
       <Footer />
-      
-      {/* Structured Data - Contact Page Schema */}
-      <Script
-        id="contact-schema"
-        type="application/ld+json"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(contactSchema),
-        }}
-      />
-      
-      {/* Structured Data - Breadcrumb Schema */}
-      <Script
-        id="breadcrumb-schema"
-        type="application/ld+json"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
     </>
   );
 }

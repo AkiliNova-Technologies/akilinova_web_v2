@@ -6,13 +6,8 @@ import {
   IconSearch,
   IconFilter,
   IconDownload,
-  IconExternalLink,
-  IconTrendingUp,
 } from "@tabler/icons-react";
 import { Edit, Eye, Trash } from "lucide-react";
-import { AppSidebar } from "@/components/app-sidebar";
-import { SiteHeader } from "@/components/site-header";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,102 +27,13 @@ import { SectionCards, type SectionCard } from "@/components/section-cards";
 import { ProjectCreateSheet } from "@/components/projects/ProjectCreateSheet";
 import { ProjectEditSheet } from "@/components/projects/ProjectEditSheet";
 import { ProjectViewSheet } from "@/components/projects/ProjectViewSheet";
+import { Project } from "@/types/project";
+import { dummyProjects } from "@/data/Projects";
 
-// Project type definition
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  fullDescription?: string;
-  status: "completed" | "in-progress" | "upcoming" | "planning";
-  category: "web" | "web-app" | "mobile" | "ecommerce" | "dashboard" | "ai-ml";
-  technologies: string[];
-  image?: string;
-  liveUrl?: string;
-  githubUrl?: string;
-  client?: string;
-  location?: string;
-  duration?: string;
-  teamSize?: string;
-  launchDate?: string;
-  timeline?: string;
-  featured?: boolean;
-  createdAt: string;
-  updatedAt: string;
-  challenges?: string[];
-  solutions?: string[];
-  keyFeatures?: string[];
-  impact?: string[];
-  stackExplanation?: {
-    frontend?: string;
-    backend?: string;
-    infrastructure?: string;
-    mobile?: string;
-    ai?: string;
-    security?: string;
-  };
-  [key: string]: any;
-}
 
-// Sample data
-const sampleProjects: Project[] = [
-  {
-    id: "1",
-    title: "E-Commerce Platform",
-    description:
-      "A comprehensive e-commerce solution with advanced inventory management",
-    status: "completed",
-    category: "ecommerce",
-    technologies: ["React", "Node.js", "MongoDB", "Stripe"],
-    client: "TechMart Inc.",
-    location: "Kenya, Uganda",
-    duration: "6 Months",
-    teamSize: "8",
-    launchDate: "2024-01-15",
-    liveUrl: "https://example.com",
-    featured: true,
-    createdAt: "2023-06-15T00:00:00Z",
-    updatedAt: "2024-01-15T00:00:00Z",
-  },
-  {
-    id: "2",
-    title: "Healthcare Mobile App",
-    description:
-      "Telemedicine platform connecting patients with healthcare providers",
-    status: "in-progress",
-    category: "mobile",
-    technologies: ["React Native", "Firebase", "Node.js"],
-    client: "MediCare Solutions",
-    location: "Ghana",
-    duration: "8 Months",
-    teamSize: "6",
-    launchDate: "2024-02-20",
-    featured: false,
-    createdAt: "2023-07-10T00:00:00Z",
-    updatedAt: "2024-02-20T00:00:00Z",
-  },
-  {
-    id: "3",
-    title: "AI Chat Assistant",
-    description:
-      "AI-driven virtual assistant for automated customer engagement",
-    status: "in-progress",
-    category: "ai-ml",
-    technologies: ["Python", "FastAPI", "OpenAI API", "PostgreSQL"],
-    client: "ChatBot Corp",
-    location: "Nigeria",
-    duration: "5 Months",
-    teamSize: "5",
-    launchDate: "2025-04-10",
-    liveUrl: "https://example.com",
-    featured: true,
-    createdAt: "2024-12-05T00:00:00Z",
-    updatedAt: "2025-04-10T00:00:00Z",
-  },
-];
 
 export default function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>(sampleProjects);
+  const [projects, setProjects] = useState<Project[]>(dummyProjects);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -151,9 +57,9 @@ export default function ProjectsPage() {
   // Stats
   const stats = {
     total: projects.length,
-    completed: projects.filter((p) => p.status === "completed").length,
-    inProgress: projects.filter((p) => p.status === "in-progress").length,
-    upcoming: projects.filter((p) => p.status === "upcoming").length,
+    completed: projects.filter((p) => p.status === "Completed").length,
+    inProgress: projects.filter((p) => p.status === "In Progress").length,
+    upcoming: projects.filter((p) => p.status === "Upcoming").length,
   };
 
   // Section cards data
@@ -214,13 +120,13 @@ export default function ProjectsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "completed":
+      case "Completed":
         return "bg-green-500/10 text-green-600 border-green-500/20";
-      case "in-progress":
+      case "In Progress":
         return "bg-blue-500/10 text-blue-600 border-blue-500/20";
-      case "upcoming":
-        return "bg-orange-500/10 text-orange-600 border-orange-500/20";
-      case "planning":
+      case "Upcoming":
+        return "bg-orange-500/10 text-orange-700 border-orange-500/20";
+      case "Planning":
         return "bg-purple-500/10 text-purple-600 border-purple-500/20";
       default:
         return "bg-gray-500/10 text-gray-600 border-gray-500/20";
@@ -237,7 +143,7 @@ export default function ProjectsPage() {
       updatedAt: new Date().toISOString(),
       title: "",
       description: "",
-      status: "completed",
+      status: "Completed",
       category: "web",
       technologies: [],
     };
@@ -275,7 +181,7 @@ export default function ProjectsPage() {
           </div>
           <div>
             <div className="font-semibold text-gray-900">{row.title}</div>
-            <div className="text-sm text-gray-500 line-clamp-1">
+            <div className="text-sm text-gray-500 max-w-sm text-wrap line-clamp-1">
               {row.description}
             </div>
           </div>
@@ -383,22 +289,15 @@ export default function ProjectsPage() {
   ];
 
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar variant="sidebar" />
-      <SidebarInset>
-        <SiteHeader />
+    <>
         <div className="flex flex-1 flex-col bg-white!">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
               {/* Section Cards */}
+              <div className="px-6">
+
               <SectionCards cards={projectCards} layout="1x4" />
+              </div>
 
               {/* Projects Table Section */}
               <div className="px-4 lg:px-6">
@@ -510,7 +409,7 @@ export default function ProjectsPage() {
             </div>
           </div>
         </div>
-      </SidebarInset>
+      
 
       {/* Dialogs */}
       <ProjectCreateSheet
@@ -534,6 +433,6 @@ export default function ProjectsPage() {
           />
         </>
       )}
-    </SidebarProvider>
+    </>
   );
 }
